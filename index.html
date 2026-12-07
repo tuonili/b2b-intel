@@ -30,7 +30,7 @@
   header p { color: var(--muted); max-width: 640px; margin: 0 auto; }
   main { max-width: 1080px; margin: 0 auto; padding: 48px 24px; }
   .section-title { font-size: 1.4rem; margin-bottom: 20px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 56px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px; }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -54,6 +54,20 @@
     margin-top: 8px;
   }
   .buy-btn.disabled { opacity: 0.5; pointer-events: none; }
+  .bundle-bar {
+    background: linear-gradient(135deg, #121d2d, #162438);
+    border: 1px solid #2e4b73;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+  .bundle-bar h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .bundle-bar p { margin: 0; color: var(--muted); font-size: 0.9rem; }
   .preview-note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -78,25 +92,32 @@
     <div class="grid">
       <div class="card">
         <h3>Daily SEC Form D Funded Startups Feed</h3>
-        <p>A daily feed of newly funded US companies from SEC EDGAR Form D filings: industry, state, offering/sold amounts, and listed executives.</p>
-        <div class="price">Priced per plan — see checkout</div>
-        <a class="buy-btn" id="buy-form-d" href="#">Get this pack</a>
-        <div class="preview-note">Free sample: top 10 rows, see preview below.</div>
+        <p>A daily feed of newly funded US companies from SEC EDGAR Form D filings: industry, state, offering/sold amounts, accession numbers, and listed executives.</p>
+        <div class="price">$19 <span style="font-size:0.85rem;color:var(--muted);font-weight:400">USDC (Base) · instant unlock</span></div>
+        <a class="buy-btn" id="buy-form-d" href="https://shieldz.cash/unlock/WR-21lIQ05p2JrJMgRDU" target="_blank" rel="noopener">Buy with USDC ($19)</a>
+        <div class="preview-note">Includes full CSV + JSON, executive_brief.md &amp; manifest.json. See preview below.</div>
       </div>
       <div class="card">
         <h3>US/EU/UK Government Procurement Radar</h3>
-        <p>Active public tenders aggregated from UK Contracts Finder, UK Find a Tender, EU TED, and US SAM.gov — titles, buyers, values, deadlines.</p>
-        <div class="price">Priced per plan — see checkout</div>
-        <a class="buy-btn" id="buy-tenders" href="#">Get this pack</a>
-        <div class="preview-note">Sample digest available on request.</div>
+        <p>Active public tenders aggregated from UK Contracts Finder, UK Find a Tender, EU TED, and US SAM.gov — titles, buyers, values, references, deadlines.</p>
+        <div class="price">$29 <span style="font-size:0.85rem;color:var(--muted);font-weight:400">USDC (Base) · instant unlock</span></div>
+        <a class="buy-btn" id="buy-tenders" href="https://shieldz.cash/unlock/eGvhdui16Bho1YBTvCOI" target="_blank" rel="noopener">Buy with USDC ($29)</a>
+        <div class="preview-note">175 tenders (UK/EU/US) in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
       </div>
       <div class="card">
         <h3>Chrome Extension Market Signals</h3>
-        <p>Fast-growing Chrome Web Store extension listings by user count, category, and rating — a lightweight product/market signal feed.</p>
-        <div class="price">Priced per plan — see checkout</div>
-        <a class="buy-btn" id="buy-cws" href="#">Get this pack</a>
-        <div class="preview-note">Sample digest available on request.</div>
+        <p>Fast-growing Chrome Web Store extension listings by user count, category, rating, and search query — a lightweight product/market signal feed.</p>
+        <div class="price">$9 <span style="font-size:0.85rem;color:var(--muted);font-weight:400">USDC (Base) · instant unlock</span></div>
+        <a class="buy-btn" id="buy-cws" href="https://shieldz.cash/unlock/-qT81GgPKzWch465hhD-" target="_blank" rel="noopener">Buy with USDC ($9)</a>
+        <div class="preview-note">20 CWS AI/productivity signals in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
       </div>
+    </div>
+    <div class="bundle-bar">
+      <div>
+        <h3>All-in-One Daily Bundle (2026-12-07)</h3>
+        <p>Get all 3 packs in one zip archive (10 Form D + 175 Tenders + 20 CWS signals, CSV &amp; JSON) — save $18 vs. buying separately.</p>
+      </div>
+      <a class="buy-btn" id="buy-bundle" href="https://shieldz.cash/unlock/8uyKAB2kFPG0wMaLFd11" target="_blank" rel="noopener" style="margin-top:0;white-space:nowrap;">Get All 3 Packs ($39 USDC)</a>
     </div>
   </section>
 
@@ -143,26 +164,26 @@
 </footer>
 
 <script>
-  // --- Payment link configuration -------------------------------------
-  // Human operator: replace this placeholder with real Gumroad / Stripe
-  // Payment Link / LemonSqueezy URLs before publishing. See b2b-intel/README.md
-  // section "Payment link setup checklist" for the full walkthrough.
-  const PAYMENT_URL_PLACEHOLDER = ""; // e.g. "https://buy.stripe.com/xxxxxxx"
-
+  // --- Non-custodial Base USDC pay-to-unlock links (Shieldz) ------------
   const buyButtons = {
-    "buy-form-d": PAYMENT_URL_PLACEHOLDER,
-    "buy-tenders": PAYMENT_URL_PLACEHOLDER,
-    "buy-cws": PAYMENT_URL_PLACEHOLDER,
+    "buy-form-d": { url: "https://shieldz.cash/unlock/WR-21lIQ05p2JrJMgRDU", label: "Buy with USDC ($19)" },
+    "buy-tenders": { url: "https://shieldz.cash/unlock/eGvhdui16Bho1YBTvCOI", label: "Buy with USDC ($29)" },
+    "buy-cws": { url: "https://shieldz.cash/unlock/-qT81GgPKzWch465hhD-", label: "Buy with USDC ($9)" },
+    "buy-bundle": { url: "https://shieldz.cash/unlock/8uyKAB2kFPG0wMaLFd11", label: "Get All 3 Packs ($39 USDC)" },
   };
 
-  Object.entries(buyButtons).forEach(([id, url]) => {
+  Object.entries(buyButtons).forEach(([id, cfg]) => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (!url) {
+    if (!cfg || !cfg.url) {
       el.classList.add("disabled");
       el.textContent = "Checkout coming soon";
     } else {
-      el.href = url;
+      el.classList.remove("disabled");
+      el.href = cfg.url;
+      el.target = "_blank";
+      el.rel = "noopener";
+      el.textContent = cfg.label;
     }
   });
 </script>
