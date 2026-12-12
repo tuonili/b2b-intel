@@ -1,10 +1,16 @@
 {
-  "run_date": "2026-12-12",
-  "generated_at_utc": "2026-12-12T00:04:16.214548+00:00",
+  "run_date": "2026-12-13",
+  "generated_at_utc": "2026-12-12T17:24:05.436224+00:00",
   "counts": {
-    "form_d_leads": 10,
-    "gov_tenders": 175,
+    "form_d_leads": 25,
+    "gov_tenders": 123,
     "cws_signals": 20
   },
-  "source_errors": {}
+  "source_errors": {},
+  "zips": {
+    "form_d": "zips/form_d_leads_2026-12-13.zip",
+    "gov_tenders": "zips/gov_tenders_2026-12-13.zip",
+    "cws": "zips/cws_signals_2026-12-13.zip",
+    "bundle": "zips/b2b_intel_bundle_2026-12-13.zip"
+  }
 }

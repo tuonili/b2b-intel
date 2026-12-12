@@ -1,11 +1,11 @@
-company_name,industry_group,state,total_offering_amount
-NP Grandshire Estates Investors LLC  (CIK 0002169969),Residential,,0.0
-Linchpin Dogwood LLC  (CIK 0002169968),Commercial,,900000.0
-Akademia Master Minds LLC  (CIK 0002169962),Other,,0.0
-"Epic Ski Lakes, LLC  (CIK 0002169959)",Other,,1013800.0
-"Realty Force Technologies, Inc.  (CIK 0002169943)",Other Technology,,600000.0
-"Talos Dataworks, Inc.  (CIK 0002169935)",Other Technology,,500000.0
-ASF FastTrack Co-Invest LP  (CIK 0002169919),Pooled Investment Fund,,0.0
-Maroon Pass Opportunities LLC Series Oneshot  (CIK 0002169909),Pooled Investment Fund,,0.0
-TC I IS LLC - Series I260  (CIK 0002169907),Pooled Investment Fund,,0.0
-TC II IS LLC - Series C255  (CIK 0002169888),Pooled Investment Fund,,0.0
+company_name,industry_group,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url
+NP Grandshire Estates Investors LLC,Residential,BLOOMFIELD HILLS,MI,2483273787,0.0,10122900.0,https://www.sec.gov/Archives/edgar/data/2169969/000216996926000001/0002169969-26-000001-index.htm
+Linchpin Dogwood LLC,Commercial,HUMBLE,TX,936-443-6612,900000.0,0.0,https://www.sec.gov/Archives/edgar/data/2169968/000216996826000001/0002169968-26-000001-index.htm
+Akademia Master Minds LLC,Other,BRADENTON,FL,941-807-3195,0.0,200000.0,https://www.sec.gov/Archives/edgar/data/2169962/000216996226000001/0002169962-26-000001-index.htm
+"Epic Ski Lakes, LLC",Other,MERIDIAN,ID,208-918-5800,1013800.0,1013800.0,https://www.sec.gov/Archives/edgar/data/2169959/000216995926000001/0002169959-26-000001-index.htm
+"Realty Force Technologies, Inc.",Other Technology,DENVER,CO,7206647676,600000.0,300000.0,https://www.sec.gov/Archives/edgar/data/2169943/000216994326000001/0002169943-26-000001-index.htm
+"Talos Dataworks, Inc.",Other Technology,HERRIMAN,UT,3852748310,500000.0,101000.0,https://www.sec.gov/Archives/edgar/data/2169935/000216993526000001/0002169935-26-000001-index.htm
+ASF FastTrack Co-Invest LP,Pooled Investment Fund,NEW YORK,NY,212-601-3600,0.0,0.0,https://www.sec.gov/Archives/edgar/data/2169919/000216991926000001/0002169919-26-000001-index.htm
+Maroon Pass Opportunities LLC Series Oneshot,Pooled Investment Fund,AUSTIN,TX,646-202-1584,0.0,4300000.0,https://www.sec.gov/Archives/edgar/data/2169909/000216990926000001/0002169909-26-000001-index.htm
+TC I IS LLC - Series I260,Pooled Investment Fund,WILMINGTON,DE,787 408-8442,0.0,125000.0,https://www.sec.gov/Archives/edgar/data/2169907/000216990726000003/0002169907-26-000003-index.htm
+TC II IS LLC - Series C255,Pooled Investment Fund,WILMINGTON,DE,787 408-8442,0.0,210000.0,https://www.sec.gov/Archives/edgar/data/2169888/000216988826000001/0002169888-26-000001-index.htm
