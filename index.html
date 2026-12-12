@@ -72,9 +72,9 @@
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; }
-  .actors-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .actor-pill { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 0.85rem; color: var(--muted); display: block; text-decoration: none; transition: border-color 0.15s ease, color 0.15s ease; }
-  .actor-pill:hover { border-color: var(--accent); color: var(--text); }
+  .sources-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .source-pill { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 0.85rem; color: var(--muted); display: block; text-decoration: none; transition: border-color 0.15s ease, color 0.15s ease; }
+  .source-pill strong { color: var(--text); display: block; margin-bottom: 2px; }
   footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 32px 24px; border-top: 1px solid var(--border); }
   code { background: #1b2430; padding: 2px 6px; border-radius: 4px; }
 </style>
@@ -83,108 +83,97 @@
 
 <header>
   <h1>B2B Public Intelligence Data Packs</h1>
-  <p>Verified, compliance-clean datasets built directly from official public records — SEC EDGAR, government procurement portals, and the Chrome Web Store. No scraped-behind-login data, no fabricated numbers.</p>
+  <p>Verified, compliance-clean datasets built directly from official public records — SEC EDGAR, government procurement portals, and the Chrome Web Store. Keyless Base USDC checkout with instant archive unlock.</p>
 </header>
 
 <main>
   <section>
-    <h2 class="section-title">Data Packs</h2>
+    <h2 class="section-title">Data Packs (2026-12-12)</h2>
     <div class="grid">
       <div class="card">
         <h3>Daily SEC Form D Funded Startups Feed</h3>
-        <p>A daily feed of newly funded US companies from SEC EDGAR Form D filings: industry, state, offering/sold amounts, accession numbers, and listed executives.</p>
+        <p>Newly filed US companies from SEC EDGAR Form D filings: industry, offering/sold amounts, accession numbers, and listed executives.</p>
         <div class="price">$19 <span style="font-size:0.85rem;color:var(--muted);font-weight:400">USDC (Base) · instant unlock</span></div>
-        <a class="buy-btn" id="buy-form-d" href="https://shieldz.cash/unlock/UPSWAnPJuzPdriPioQzX" target="_blank" rel="noopener">Buy with USDC ($19)</a>
-        <div class="preview-note">Includes full CSV + JSON, executive_brief.md &amp; manifest.json. See preview below.</div>
+        <a class="buy-btn" id="buy-form-d" href="https://shieldz.cash/unlock/xuflQxdSeNa2auao81wi" target="_blank" rel="noopener">Buy with USDC ($19)</a>
+        <div class="preview-note">10 filings (2026-12-12) in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
       </div>
       <div class="card">
         <h3>US/EU/UK Government Procurement Radar</h3>
         <p>Active public tenders aggregated from UK Contracts Finder, UK Find a Tender, EU TED, and US SAM.gov — titles, buyers, values, references, deadlines.</p>
         <div class="price">$29 <span style="font-size:0.85rem;color:var(--muted);font-weight:400">USDC (Base) · instant unlock</span></div>
-        <a class="buy-btn" id="buy-tenders" href="https://shieldz.cash/unlock/4lotkVOV763GG4qBKY_O" target="_blank" rel="noopener">Buy with USDC ($29)</a>
-        <div class="preview-note">175 tenders (UK/EU/US) in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
+        <a class="buy-btn" id="buy-tenders" href="https://shieldz.cash/unlock/nzcUsrNo6AUsrXqb9gz2" target="_blank" rel="noopener">Buy with USDC ($29)</a>
+        <div class="preview-note">175 tenders (UK/EU/US, 2026-12-12) in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
       </div>
       <div class="card">
         <h3>Chrome Extension Market Signals</h3>
-        <p>Fast-growing Chrome Web Store extension listings by user count, category, rating, and search query — a lightweight product/market signal feed.</p>
+        <p>High-signal Chrome Web Store AI &amp; productivity extension listings by user count, category, rating, and search query.</p>
         <div class="price">$9 <span style="font-size:0.85rem;color:var(--muted);font-weight:400">USDC (Base) · instant unlock</span></div>
-        <a class="buy-btn" id="buy-cws" href="https://shieldz.cash/unlock/-Oz0bb2XeBXYMMSB9T6h" target="_blank" rel="noopener">Buy with USDC ($9)</a>
-        <div class="preview-note">20 CWS AI/productivity signals in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
+        <a class="buy-btn" id="buy-cws" href="https://shieldz.cash/unlock/j04Jak7qC0A3vfbuxC4D" target="_blank" rel="noopener">Buy with USDC ($9)</a>
+        <div class="preview-note">20 CWS AI/productivity signals (2026-12-12) in CSV + JSON, executive_brief.md &amp; manifest.json.</div>
       </div>
     </div>
     <div class="bundle-bar">
       <div>
-        <h3>All-in-One Daily Bundle (2026-12-08)</h3>
+        <h3>All-in-One Daily Bundle (2026-12-12)</h3>
         <p>Get all 3 packs in one zip archive (10 Form D + 175 Tenders + 20 CWS signals, CSV &amp; JSON) — save $18 vs. buying separately.</p>
       </div>
-      <a class="buy-btn" id="buy-bundle" href="https://shieldz.cash/unlock/IqSsB4y3mpjXaNj7puY3" target="_blank" rel="noopener" style="margin-top:0;white-space:nowrap;">Get All 3 Packs ($39 USDC)</a>
+      <a class="buy-btn" id="buy-bundle" href="https://shieldz.cash/unlock/OWAtmP8spE_GI9gwTEeo" target="_blank" rel="noopener" style="margin-top:0;white-space:nowrap;">Get All 3 Packs ($39 USDC)</a>
     </div>
   </section>
 
   <section>
     <h2 class="section-title">Live Sample Preview — SEC Form D</h2>
-    <p class="preview-note">Updated 2026-12-08 · Verified counts from manifest.json (10 Form D filings, 175 active gov tenders, 20 CWS AI/productivity signals)</p>
+    <p class="preview-note">Updated 2026-12-12 · Verified counts from <code>manifest.json</code> (10 Form D filings, 175 active gov tenders, 20 CWS AI/productivity signals) · <a href="./sample_form_d_preview.csv" style="color:var(--accent)">Download sample CSV</a></p>
     <table id="preview-table">
       <thead>
         <tr><th>Company</th><th>Industry</th><th>State</th><th>Offering Amount</th></tr>
       </thead>
       <tbody>
-        <tr><td>56CP PE I LLC (CIK 0002168986)</td><td>Pooled Investment Fund</td><td>—</td><td>$0</td></tr>
-        <tr><td>Industrious Ventures Growth XI, LLC (CIK 0002168970)</td><td>Pooled Investment Fund</td><td>—</td><td>$10,000,000</td></tr>
-        <tr><td>Lumeria by IIH a Series of Clutch Capital LLC (CIK 0002168927)</td><td>Pooled Investment Fund</td><td>—</td><td>$250,000</td></tr>
-        <tr><td>Ghia II by Girl Math Capital a Series of Clutch Capital LLC (CIK 0002168925)</td><td>Pooled Investment Fund</td><td>—</td><td>$250,000</td></tr>
-        <tr><td>Recess by The Table a Series of Clutch Capital LLC (CIK 0002168883)</td><td>Pooled Investment Fund</td><td>—</td><td>$250,000</td></tr>
-        <tr><td>Robigo by IIH a Series of Clutch Capital LLC (CIK 0002168882)</td><td>Pooled Investment Fund</td><td>—</td><td>$250,000</td></tr>
-        <tr><td>Spotlight Security by Hello Moai a Series of Clutch Capital LLC (CIK 0002168880)</td><td>Pooled Investment Fund</td><td>—</td><td>$250,000</td></tr>
-        <tr><td>Ethan Jackson Investments Fund I, LP (CIK 0002168829)</td><td>Pooled Investment Fund</td><td>—</td><td>$30,000,000</td></tr>
-        <tr><td>Frontier Pharma, Inc. (CIK 0002168827)</td><td>Pharmaceuticals</td><td>—</td><td>$19,996,470</td></tr>
-        <tr><td>MBW Technologies, LLC (CIK 0002168800)</td><td>Other Technology</td><td>—</td><td>$4,000,000</td></tr>
+        <tr><td>NP Grandshire Estates Investors LLC (CIK 0002169969)</td><td>Residential</td><td>—</td><td>$0</td></tr>
+        <tr><td>Linchpin Dogwood LLC (CIK 0002169968)</td><td>Commercial</td><td>—</td><td>$900,000</td></tr>
+        <tr><td>Akademia Master Minds LLC (CIK 0002169962)</td><td>Other</td><td>—</td><td>$0</td></tr>
+        <tr><td>Epic Ski Lakes, LLC (CIK 0002169959)</td><td>Other</td><td>—</td><td>$1,013,800</td></tr>
+        <tr><td>Realty Force Technologies, Inc. (CIK 0002169943)</td><td>Other Technology</td><td>—</td><td>$600,000</td></tr>
+        <tr><td>Talos Dataworks, Inc. (CIK 0002169935)</td><td>Other Technology</td><td>—</td><td>$500,000</td></tr>
+        <tr><td>ASF FastTrack Co-Invest LP (CIK 0002169919)</td><td>Pooled Investment Fund</td><td>—</td><td>$0</td></tr>
+        <tr><td>Maroon Pass Opportunities LLC Series Oneshot (CIK 0002169909)</td><td>Pooled Investment Fund</td><td>—</td><td>$0</td></tr>
+        <tr><td>TC I IS LLC - Series I260 (CIK 0002169907)</td><td>Pooled Investment Fund</td><td>—</td><td>$0</td></tr>
+        <tr><td>TC II IS LLC - Series C255 (CIK 0002169888)</td><td>Pooled Investment Fund</td><td>—</td><td>$0</td></tr>
       </tbody>
     </table>
   </section>
 
-  <section>
-    <h2 class="section-title">Verified Apify Actors (proof of live automation)</h2>
-    <div class="actors-list">
-      <a class="actor-pill" href="https://apify.com/subsequently/sam-gov-opportunities-scraper" target="_blank" rel="noopener">sam-gov-opportunities-scraper</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/sec-edgar-filings-scraper" target="_blank" rel="noopener">sec-edgar-filings-scraper</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/chrome-web-store-scraper" target="_blank" rel="noopener">chrome-web-store-scraper</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/internet-archive-wayback-scraper" target="_blank" rel="noopener">internet-archive-wayback-scraper</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/dataset-merge-dedupe-filter" target="_blank" rel="noopener">dataset-merge-dedupe-filter</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/currency-rates-scraper" target="_blank" rel="noopener">currency-rates-scraper</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/rdap-whois-domain-scraper" target="_blank" rel="noopener">rdap-whois-domain-scraper</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/sitemap-robots-extractor" target="_blank" rel="noopener">sitemap-robots-extractor</a>
-      <a class="actor-pill" href="https://apify.com/subsequently/parallel-bulk-file-downloader" target="_blank" rel="noopener">parallel-bulk-file-downloader</a>
+  <section style="margin-top:48px;">
+    <h2 class="section-title">Verified Upstream Data Sources</h2>
+    <div class="sources-list">
+      <div class="source-pill"><strong>SEC EDGAR Form D</strong>Official Reg D XML filings &amp; CIK metadata (10 new filings)</div>
+      <div class="source-pill"><strong>UK Contracts Finder &amp; FTS</strong>OCDS public procurement notices (125 active notices)</div>
+      <div class="source-pill"><strong>EU TED &amp; US SAM.gov</strong>Cross-border public sector RFPs &amp; awards (50 active notices)</div>
+      <div class="source-pill"><strong>Chrome Web Store</strong>Public extension install-tier &amp; rating signals (20 signals)</div>
     </div>
   </section>
 </main>
 
 <footer>
-  Built from official public records only. Data availability depends on upstream source status — see each pack's manifest for verified counts and timestamps.
+  Built from official public records only. Non-custodial Base USDC delivery via Shieldz — verify counts in <code>manifest.json</code>.
 </footer>
 
 <script>
-  // --- Non-custodial Base USDC pay-to-unlock links (Shieldz) ------------
   const buyButtons = {
-    "buy-form-d": { url: "https://shieldz.cash/unlock/UPSWAnPJuzPdriPioQzX", label: "Buy with USDC ($19)" },
-    "buy-tenders": { url: "https://shieldz.cash/unlock/4lotkVOV763GG4qBKY_O", label: "Buy with USDC ($29)" },
-    "buy-cws": { url: "https://shieldz.cash/unlock/-Oz0bb2XeBXYMMSB9T6h", label: "Buy with USDC ($9)" },
-    "buy-bundle": { url: "https://shieldz.cash/unlock/IqSsB4y3mpjXaNj7puY3", label: "Get All 3 Packs ($39 USDC)" },
+    "buy-form-d": { url: "https://shieldz.cash/unlock/xuflQxdSeNa2auao81wi", label: "Buy with USDC ($19)" },
+    "buy-tenders": { url: "https://shieldz.cash/unlock/nzcUsrNo6AUsrXqb9gz2", label: "Buy with USDC ($29)" },
+    "buy-cws": { url: "https://shieldz.cash/unlock/j04Jak7qC0A3vfbuxC4D", label: "Buy with USDC ($9)" },
+    "buy-bundle": { url: "https://shieldz.cash/unlock/OWAtmP8spE_GI9gwTEeo", label: "Get All 3 Packs ($39 USDC)" },
   };
 
   Object.entries(buyButtons).forEach(([id, cfg]) => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (!cfg || !cfg.url) {
-      el.classList.add("disabled");
-      el.textContent = "Checkout coming soon";
-    } else {
-      el.classList.remove("disabled");
-      el.href = cfg.url;
-      el.target = "_blank";
-      el.rel = "noopener";
-      el.textContent = cfg.label;
-    }
+    el.classList.remove("disabled");
+    el.href = cfg.url;
+    el.target = "_blank";
+    el.rel = "noopener";
+    el.textContent = cfg.label;
   });
 </script>
 
