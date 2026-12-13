@@ -6,10 +6,10 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 
 ## Data packs (Base USDC checkout)
 
-- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/5FxPSaldpdgXg9xchgUh): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL and v4 lead score. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
-- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/n9rLwwGdT_XC5vuppZiX): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
-- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/b6mqA1Sgj1krACoMdDCA): Chrome Web Store AI & productivity listings with users, rating, rating count, category, store URL and v4 growth signal. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
-- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/rZhmH3Ilb4RvX-vRGwbQ): every CSV/JSON file above plus previews, brief and manifest in one zip.
+- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/iUi48r6IrZolvG0lYJ-n): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL and v4 lead score. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
+- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/mItLc4WzROmADEcFZAHa): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
+- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/gXlxkQlJWWnd489veR1D): Chrome Web Store AI & productivity listings with users, rating, rating count, category, store URL and v4 growth signal. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
+- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/MExN9CgcKLcSaFwXTYJG): every CSV/JSON file above plus previews, brief and manifest in one zip.
 - [Pro B2B Enrichment & Multi-Source Automation Suite (self-hosted Python) — $29 USDC](https://shieldz.cash/unlock/rOb0ryXNbyiJ4EIk_SEX): full `b2b-intel` pipeline source plus 8 pure-Python scrapers (ATS career jobs, SEC EDGAR, SAM.gov, EU/UK tenders, Chrome Web Store, currency rates, parallel bulk downloader) with offline tests.
 
 ## Free previews & machine-readable files
