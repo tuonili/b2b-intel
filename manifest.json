@@ -1,10 +1,27 @@
 {
   "run_date": "2026-12-13",
-  "generated_at_utc": "2026-12-12T17:24:05.436224+00:00",
+  "generated_at_utc": "2026-12-13T08:02:41.366194+00:00",
   "counts": {
     "form_d_leads": 25,
     "gov_tenders": 123,
     "cws_signals": 20
+  },
+  "schema_version": "v4",
+  "classification": {
+    "form_d_tech_leads": 4,
+    "form_d_funding_tiers": {
+      "growth": 1,
+      "seed": 10,
+      "series_a_b": 8,
+      "undisclosed": 6
+    },
+    "gov_tech_tenders": 24,
+    "cws_growth_signals": {
+      "emerging": 2,
+      "high_velocity": 3,
+      "standard": 12,
+      "underserved_niche": 3
+    }
   },
   "source_errors": {},
   "zips": {

@@ -1,0 +1,11 @@
+source,title,buyer,value_amount,currency,deadline,days_to_deadline,is_tech_tender
+UK_FIND_A_TENDER,Management Information Systems for Schools in England,Department for Education,800000000.0,GBP,,,True
+UK_CONTRACTS_FINDER,Healthy Homes Dorset 2027,Dorset Council,16000000.0,GBP,2027-01-14T14:00:00Z,32,False
+UK_FIND_A_TENDER,Framework Agreement for the Provision of SEND Children's Short Breaks - Specialist and Complex Services,Metropolitan borough of Bury,15418400.0,GBP,2027-01-22T12:00:00Z,40,False
+UK_CONTRACTS_FINDER,CA18790 - The Challenge Academy Trust - Building Cleaning Services,The Challenge Academy Trust,4200000.0,GBP,2027-01-15T10:00:00Z,33,False
+UK_CONTRACTS_FINDER,Specialised Military Containers,UNITE PROCUREMENT UK LIMITED,2500000.0,GBP,2027-01-11T16:00:00Z,29,True
+UK_FIND_A_TENDER,Home Group national office cleaning pre-market engagement,Home Group,2400000.0,GBP,,,False
+UK_CONTRACTS_FINDER,CA18695 - Birmingham Metropolitan College Tender for Cleaning Services Contract,ADB (UK) LIMITED,2158665.0,GBP,2026-12-17T10:00:00Z,4,False
+UK_CONTRACTS_FINDER,GB-Middlesbrough: Curriculum Management System,Teesside University,1000000.0,GBP,2027-01-22T17:00:00Z,40,True
+UK_CONTRACTS_FINDER,CA18812 - Customer Relationship Management Platform (CRM),Bedford College,800000.0,GBP,2027-01-11T12:00:00Z,29,True
+UK_CONTRACTS_FINDER,"Signage Design, Provision & Installation Contractor (HTP)",The Shrewsbury and Telford Hospital NHS Trust,500000.0,GBP,2026-12-18T12:00:00Z,5,False

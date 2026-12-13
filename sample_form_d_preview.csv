@@ -1,11 +1,11 @@
-company_name,industry_group,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url
-NP Grandshire Estates Investors LLC,Residential,BLOOMFIELD HILLS,MI,2483273787,0.0,10122900.0,https://www.sec.gov/Archives/edgar/data/2169969/000216996926000001/0002169969-26-000001-index.htm
-Linchpin Dogwood LLC,Commercial,HUMBLE,TX,936-443-6612,900000.0,0.0,https://www.sec.gov/Archives/edgar/data/2169968/000216996826000001/0002169968-26-000001-index.htm
-Akademia Master Minds LLC,Other,BRADENTON,FL,941-807-3195,0.0,200000.0,https://www.sec.gov/Archives/edgar/data/2169962/000216996226000001/0002169962-26-000001-index.htm
-"Epic Ski Lakes, LLC",Other,MERIDIAN,ID,208-918-5800,1013800.0,1013800.0,https://www.sec.gov/Archives/edgar/data/2169959/000216995926000001/0002169959-26-000001-index.htm
-"Realty Force Technologies, Inc.",Other Technology,DENVER,CO,7206647676,600000.0,300000.0,https://www.sec.gov/Archives/edgar/data/2169943/000216994326000001/0002169943-26-000001-index.htm
-"Talos Dataworks, Inc.",Other Technology,HERRIMAN,UT,3852748310,500000.0,101000.0,https://www.sec.gov/Archives/edgar/data/2169935/000216993526000001/0002169935-26-000001-index.htm
-ASF FastTrack Co-Invest LP,Pooled Investment Fund,NEW YORK,NY,212-601-3600,0.0,0.0,https://www.sec.gov/Archives/edgar/data/2169919/000216991926000001/0002169919-26-000001-index.htm
-Maroon Pass Opportunities LLC Series Oneshot,Pooled Investment Fund,AUSTIN,TX,646-202-1584,0.0,4300000.0,https://www.sec.gov/Archives/edgar/data/2169909/000216990926000001/0002169909-26-000001-index.htm
-TC I IS LLC - Series I260,Pooled Investment Fund,WILMINGTON,DE,787 408-8442,0.0,125000.0,https://www.sec.gov/Archives/edgar/data/2169907/000216990726000003/0002169907-26-000003-index.htm
-TC II IS LLC - Series C255,Pooled Investment Fund,WILMINGTON,DE,787 408-8442,0.0,210000.0,https://www.sec.gov/Archives/edgar/data/2169888/000216988826000001/0002169888-26-000001-index.htm
+company_name,industry_group,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url,is_tech,funding_tier,lead_score
+Stemonds Inc.,Other Technology,IRVINE,CA,(949) 656-6501,10000000.0,7300000.0,https://www.sec.gov/Archives/edgar/data/2169814/000216981426000001/0002169814-26-000001-index.htm,True,series_a_b,100
+Vasco HQ Inc.,Other Technology,MONTREAL,A8,514-588-6136,3000000.0,3000000.0,https://www.sec.gov/Archives/edgar/data/2169651/000216965126000001/0002169651-26-000001-index.htm,True,series_a_b,90
+"Realty Force Technologies, Inc.",Other Technology,DENVER,CO,7206647676,600000.0,300000.0,https://www.sec.gov/Archives/edgar/data/2169943/000216994326000001/0002169943-26-000001-index.htm,True,seed,80
+"Talos Dataworks, Inc.",Other Technology,HERRIMAN,UT,3852748310,500000.0,101000.0,https://www.sec.gov/Archives/edgar/data/2169935/000216993526000001/0002169935-26-000001-index.htm,True,seed,80
+APE6 LLC,Pooled Investment Fund,NEW YORK,NY,347-614-2682,75000000.0,75000000.0,https://www.sec.gov/Archives/edgar/data/2169864/000216986426000001/0002169864-26-000001-index.htm,False,growth,65
+"JLLX Industrial Portfolio 2, DST",Other Real Estate,CHICAGO,IL,3128974000,129284172.0,15994660.0,https://www.sec.gov/Archives/edgar/data/2169680/000216968026000002/0002169680-26-000002-index.htm,False,series_a_b,65
+"Tuttle Apartments I, LLC",Residential,COLUMBUS,OH,614-487-1804,15250000.0,15250000.0,https://www.sec.gov/Archives/edgar/data/2169661/000216966126000001/0002169661-26-000001-index.htm,False,series_a_b,65
+NP Grandshire Estates Investors LLC,Residential,BLOOMFIELD HILLS,MI,2483273787,0.0,10122900.0,https://www.sec.gov/Archives/edgar/data/2169969/000216996926000001/0002169969-26-000001-index.htm,False,series_a_b,65
+"SGV51, A Series of SGV I, LLC",Pooled Investment Fund,SAN DIEGO,CA,858-405-1756,4622500.0,4622500.0,https://www.sec.gov/Archives/edgar/data/2169728/000216972826000001/0002169728-26-000001-index.htm,False,series_a_b,55
+Maroon Pass Opportunities LLC Series Oneshot,Pooled Investment Fund,AUSTIN,TX,646-202-1584,0.0,4300000.0,https://www.sec.gov/Archives/edgar/data/2169909/000216990926000001/0002169909-26-000001-index.htm,False,series_a_b,55

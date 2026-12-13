@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tuonili.github.io/b2b-intel/sitemap.xml
