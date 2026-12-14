@@ -1,11 +1,11 @@
 source,title,buyer,value_amount,currency,deadline,days_to_deadline,is_tech_tender
-UK_FIND_A_TENDER,Active Oldham Strategic Partnership Agreement (AOSPA),Oldham Metropolitan Borough Council,20000000.0,GBP,2027-01-29T12:00:00Z,46,False
-UK_CONTRACTS_FINDER,Healthy Homes Dorset 2027,Dorset Council,16000000.0,GBP,2027-01-14T14:00:00Z,31,False
-UK_FIND_A_TENDER,Healthy Homes Dorset 2027,Dorset Council,16000000.0,GBP,2027-01-14T14:00:00Z,31,False
-UK_FIND_A_TENDER,Framework Agreement for the Provision of SEND Children's Short Breaks - Specialist and Complex Services,Metropolitan borough of Bury,15418400.0,GBP,2027-01-22T12:00:00Z,39,False
-UK_CONTRACTS_FINDER,CA18790 - The Challenge Academy Trust - Building Cleaning Services,The Challenge Academy Trust,4200000.0,GBP,2027-01-15T10:00:00Z,32,False
-UK_CONTRACTS_FINDER,Specialised Military Containers,UNITE PROCUREMENT UK LIMITED,2500000.0,GBP,2027-01-11T16:00:00Z,28,True
-UK_CONTRACTS_FINDER,CA18695 - Birmingham Metropolitan College Tender for Cleaning Services Contract,ADB (UK) LIMITED,2158665.0,GBP,2026-12-17T10:00:00Z,3,False
-UK_CONTRACTS_FINDER,GB-Middlesbrough: Curriculum Management System,Teesside University,1000000.0,GBP,2027-01-22T17:00:00Z,39,True
-UK_CONTRACTS_FINDER,CA18812 - Customer Relationship Management Platform (CRM),Bedford College,800000.0,GBP,2027-01-11T12:00:00Z,28,True
-UK_CONTRACTS_FINDER,"Signage Design, Provision & Installation Contractor (HTP)",The Shrewsbury and Telford Hospital NHS Trust,500000.0,GBP,2026-12-18T12:00:00Z,4,False
+UK_FIND_A_TENDER,NOE CPC Total Technology Solutions II,"Leeds and York Partnership NHS Foundation Trust, trading as North of England NHS Commercial Procurement Collaborative (""NOE CPC"")",2200000000.0,GBP,2027-02-01T12:00:00Z,48,True
+UK_CONTRACTS_FINDER,Healthy Homes Dorset 2027,Dorset Council,16000000.0,GBP,2027-01-14T14:00:00Z,30,False
+UK_FIND_A_TENDER,Recycling Services,Castle Point Borough Council,8914015.0,GBP,2027-01-26T23:59:59+00:00,42,False
+UK_FIND_A_TENDER,Decommissioning Site Electrical Distribution System (DSEDS) Hinkley Point B,Nuclear Restoration Services Limited,7300000.0,GBP,,,False
+UK_FIND_A_TENDER,Pre-Market Engagement for Post-Primary Community EOTAS Provision,the Education Authority,5658000.0,GBP,,,False
+UK_FIND_A_TENDER,DfI Rivers Directorate T-1163 Inspection and Maintenance of Underground Infrastructure Framework,DfI Transport and Road Asset Management (TRAM),5520000.0,GBP,2027-01-08T23:59:59+00:00,24,False
+UK_CONTRACTS_FINDER,Supply of Medical Supplies and Equipment,UNITE PROCUREMENT UK LIMITED,5000000.0,GBP,2027-01-04T16:00:00Z,20,False
+UK_CONTRACTS_FINDER,CA18790 - The Challenge Academy Trust - Building Cleaning Services,The Challenge Academy Trust,4200000.0,GBP,2027-01-15T10:00:00Z,31,False
+UK_CONTRACTS_FINDER,Specialised Military Containers,UNITE PROCUREMENT UK LIMITED,2500000.0,GBP,2027-01-11T16:00:00Z,27,False
+UK_FIND_A_TENDER,Red Cell Reagents,The Common Services Agency (more commonly known as Public Services Delivery Scotland) (PSD Scotland),1900000.0,GBP,2027-01-29T17:00:00Z,45,False

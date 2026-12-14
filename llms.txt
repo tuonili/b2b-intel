@@ -2,19 +2,19 @@
 
 > Daily, compliance-clean B2B intelligence datasets built only from official public records: SEC EDGAR Form D filings (newly funded US companies), public government procurement tenders (UK Contracts Finder, UK Find a Tender, EU TED, US SAM.gov) and Chrome Web Store public listings. Sold as CSV + JSON packs with keyless Base USDC checkout (Shieldz) and instant archive unlock. Storefront: https://tuonili.github.io/b2b-intel/
 
-Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` carries verified per-source counts and a per-source error log: a count of 0 means the source failed or returned nothing — records are never fabricated or backfilled. Since v4 every record is scored and classified deterministically (rule-based, no ML or third-party services): Form D leads get `is_tech`, `funding_tier` and a 0–100 `lead_score`; tenders get `is_tech_tender` and `days_to_deadline`; Chrome Web Store listings get `growth_signal`.
+Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` carries verified per-source counts and a per-source error log: a count of 0 means the source failed or returned nothing — records are never fabricated or backfilled. Since v4 every record is scored and classified deterministically (rule-based, no ML or third-party services): Form D leads get `is_tech`, `funding_tier` and a 0–100 `lead_score`; tenders get `is_tech_tender` and `days_to_deadline`; Chrome Web Store listings get `growth_signal`. Schema v5 adds cross-portal tender deduplication (`dedupe_gov_tenders`), a higher-precision `is_tech_tender`, Form D buyer-value fields (`sec_cik_url`, `primary_executive`, `executive_count`, `funding_completion_pct`, `is_b2b_icp`) and a Chrome Web Store `opportunity_score`; all v4 files and preview columns are unchanged.
 
 ## Data packs (Base USDC checkout)
 
-- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/AIJSRZwSNAJ_neiFkKJM): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL and v4 lead score. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
-- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/Hh9_A1_hcp6sa5GmC8xv): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
-- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/y5MdzPMBZzy1y2C6dbgS): Chrome Web Store AI & productivity listings with users, rating, rating count, category, store URL and v4 growth signal. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
-- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/oV749dVXg0XtYKir2O1n): every CSV/JSON file above plus previews, brief and manifest in one zip.
+- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/LnLtsT8KdW8NUIGfb0TU): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL, v4 lead score and v5 B2B ICP / funding-completion fields. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
+- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/seNSLbuoVzWf32BgzB8M): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; cross-portal duplicates merged (v5); sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
+- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/hu4b9FAyqh_80nbzZ19G): Chrome Web Store AI & productivity listings with users, rating, rating count, category, store URL, v4 growth signal and v5 opportunity score. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
+- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/uicdAa5T1wvPAzuoX-QU): every CSV/JSON file above plus previews, brief and manifest in one zip.
 - [Pro B2B Enrichment & Multi-Source Automation Suite (self-hosted Python) — $29 USDC](https://shieldz.cash/unlock/rOb0ryXNbyiJ4EIk_SEX): full `b2b-intel` pipeline source plus 8 pure-Python scrapers (ATS career jobs, SEC EDGAR, SAM.gov, EU/UK tenders, Chrome Web Store, currency rates, parallel bulk downloader) with offline tests.
 
 ## Free previews & machine-readable files
 
-- [manifest.json](https://tuonili.github.io/b2b-intel/manifest.json): run date, verified counts, per-source errors, v4 `classification` summary and pack zip paths.
+- [manifest.json](https://tuonili.github.io/b2b-intel/manifest.json): run date, verified counts, per-source errors, `schema_version` ("v5"), `classification` summary (incl. v5 `form_d_b2b_icp_leads`) and pack zip paths.
 - [sample_form_d_preview.csv](https://tuonili.github.io/b2b-intel/sample_form_d_preview.csv): top-10 Form D leads by `lead_score` — `company_name`, `industry_group`, `city`, `state`, `phone`, `total_offering_amount`, `total_amount_sold`, `sec_filing_url`, `is_tech`, `funding_tier`, `lead_score`. Executive names are never included in previews.
 - [sample_gov_tenders_preview.csv](https://tuonili.github.io/b2b-intel/sample_gov_tenders_preview.csv): top-10 tenders — `source`, `title`, `buyer`, `value_amount`, `currency`, `deadline`, `days_to_deadline`, `is_tech_tender`.
 - [sample_cws_preview.csv](https://tuonili.github.io/b2b-intel/sample_cws_preview.csv): top-10 extension signals — `name`, `category`, `users`, `rating`, `query_matched`, `store_url`, `growth_signal`.
@@ -41,6 +41,11 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `is_tech` (boolean, v4): `industry_group` or `company_name` matches technology/software/AI/SaaS/biotech/fintech/semiconductor/cloud/cybersecurity/data/robotics/health-tech keywords (case-insensitive).
 - `funding_tier` (string, v4): `growth` (sold ≥ $25M), `series_a_b` (≥ $2M), `seed` (> $0), `undisclosed` (0 or missing).
 - `lead_score` (integer 0–100, v4): +35 `is_tech`; +25 sold ≥ $5M, else +15 ≥ $1M, else +5 > $0; +15 phone present; +10 city and state present; +15 `investor_count` ≥ 1 or `total_remaining` > 0; capped at 100.
+- `sec_cik_url` (string, v5): public EDGAR company page `https://www.sec.gov/edgar/browse/?CIK=<cik>`; empty without a CIK.
+- `primary_executive` (string, v5): first related person named in the filing; empty when none (full pack only, never in previews).
+- `executive_count` (integer, v5): number of related persons in the filing.
+- `funding_completion_pct` (number 0–100, v5): `total_amount_sold / total_offering_amount × 100`, capped at 100, 1 decimal; 0.0 when no offering amount.
+- `is_b2b_icp` (boolean, v5): `is_tech` and `total_amount_sold` > 0 and not a pooled investment vehicle (`industry_group` / `entity_type`).
 - Sort order: `lead_score` desc, then `total_amount_sold` desc.
 
 ## Schema: Government procurement tenders (`gov_tenders_digest`)
@@ -55,8 +60,9 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `deadline` (string, ISO-8601; may be empty).
 - `notice_url` (string): public notice page.
 - `days_to_deadline` (integer or null, v4): whole days from the run date to the deadline (UTC day); null if missing or unparseable; -1 means closed yesterday (kept by the 1-day grace window).
-- `is_tech_tender` (boolean, v4): `title` or `description` matches IT/ICT/software/cloud/AI/data/cybersecurity/digital/SaaS/network/platform keywords.
+- `is_tech_tender` (boolean, v4; higher precision in v5): procurement boilerplate (procurement/tender platform, e-procurement, personal data, GDPR, road/rail/water/heat/supply network, …) is ignored; strong IT/ICT/software/cloud/AI/SaaS/cybersecurity/data-centre/digital-transformation terms match in `title` or `description`, while generic data/digital/network/platform only match in the `title`.
 - `description` (string, v4): tender description where the source provides one (UK OCDS, SAM.gov), HTML stripped.
+- Deduplication (v5, `dedupe_gov_tenders`): notices with the same normalised `title` + `buyer` and the same deadline day (or an empty deadline) are merged; the richer record is kept (higher value, longer description, notice URL, then UK_FIND_A_TENDER / EU_TED / US_SAM_GOV over UK_CONTRACTS_FINDER) and blank fields are filled from the duplicate.
 - Sort order: `value_amount` desc, then soonest `deadline`; expired notices are dropped.
 
 ## Schema: Chrome Web Store market signals (`cws_market_signals`)
@@ -67,6 +73,7 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `summary` (string): short listing description.
 - `query_matched` (string): search queries that surfaced the listing, "; "-joined (deduplicated across queries).
 - `growth_signal` (string, v4): `high_velocity` (≥ 500 ratings and ≥ 4.5★), `underserved_niche` (≥ 50,000 users and < 4.0★), `emerging` (≥ 10,000 users and ≥ 4.3★), else `standard`; first match wins, missing values count as 0.
+- `opportunity_score` (integer 0–100, v5): reach (+25 ≥ 1M users, +20 ≥ 100k, +15 ≥ 50k, +10 ≥ 10k, +5 ≥ 1k) + underserved replacement (≥ 50,000 users and < 4.0★: +50) + high-velocity proven demand (≥ 500 ratings and ≥ 4.5★: +40, else emerging ≥ 10,000 users and ≥ 4.3★: +15) + review volume (+10 ≥ 1,000 ratings, +5 ≥ 100); clamped to 0..100.
 
 ## Optional
 
