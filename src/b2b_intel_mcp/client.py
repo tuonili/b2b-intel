@@ -638,3 +638,476 @@ def fetch_summary(base_url: Optional[str] = None, *, transport: Optional[Transpo
     manifest = fetch_manifest(base, **kw)  # type: ignore[arg-type]
     catalog = parse_checkout_catalog(fetch_llms_txt(base, **kw))  # type: ignore[arg-type]
     return build_summary(manifest, catalog, base)
+
+
+# ----------------------------------------------------------------------------- v5 schema
+
+SCHEMA_VERSION = "v5"
+PREVIEW_ROWS = 10
+
+# (name, type, since, description) -- mirrors the public schema documented in llms.txt.
+DATASET_SCHEMAS: List[Dict[str, Any]] = [
+    {
+        "category": "form_d",
+        "dataset": "form_d_funded_leads",
+        "title": "SEC Form D funded leads",
+        "label": "Form D startups",
+        "preview_file": FORM_D_FILE,
+        "count_key": "form_d_leads",
+        "preview_columns": ("company_name", "industry_group", "city", "state", "phone", "total_offering_amount",
+                            "total_amount_sold", "sec_filing_url", "is_tech", "funding_tier", "lead_score"),
+        "full_pack_only": ("executives", "primary_executive"),
+        "fields": (
+            ("company_name", "string", "", "issuer name as filed"),
+            ("cik", "string", "", "SEC Central Index Key, leading zeros stripped"),
+            ("accession_number", "string", "", "SEC filing accession number"),
+            ("industry_group", "string", "", "Form D industry group, e.g. Other Technology"),
+            ("entity_type", "string", "", "e.g. Corporation, Limited Liability Company"),
+            ("year_of_inc", "string", "", "year of incorporation, when disclosed"),
+            ("city", "string", "", "issuer city"),
+            ("state", "string", "", "issuer state / region"),
+            ("zip_code", "string", "", "issuer ZIP code"),
+            ("phone", "string", "", "issuer business phone number from the filing"),
+            ("date_of_first_sale", "string", "", "YYYY-MM-DD, when disclosed"),
+            ("total_offering_amount", "number", "", "USD; 0 when filed as Indefinite"),
+            ("total_amount_sold", "number", "", "USD"),
+            ("total_remaining", "string", "", "remaining amount as filed (number or Indefinite)"),
+            ("investor_count", "integer", "", "investors already invested"),
+            ("executives", "list of strings", "", "related persons named in the filing"),
+            ("sec_filing_url", "string", "", "public EDGAR filing index URL"),
+            ("is_tech", "boolean", "v4", "technology / software / AI / biotech / fintech keyword match"),
+            ("funding_tier", "string", "v4", "growth, series_a_b, seed or undisclosed"),
+            ("lead_score", "integer 0-100", "v4", "deterministic outbound lead score"),
+            ("sec_cik_url", "string", "v5", "public EDGAR company page for the CIK"),
+            ("primary_executive", "string", "v5", "first related person named in the filing"),
+            ("executive_count", "integer", "v5", "number of related persons in the filing"),
+            ("funding_completion_pct", "number 0-100", "v5", "total_amount_sold / total_offering_amount x 100, capped"),
+            ("is_b2b_icp", "boolean", "v5", "tech, money sold and not a pooled investment vehicle"),
+        ),
+        "v5_changes": ("buyer-value fields `sec_cik_url`, `primary_executive`, `executive_count`, "
+                       "`funding_completion_pct` and `is_b2b_icp`",),
+        "notes": ("Sort order: `lead_score` desc, then `total_amount_sold` desc.",),
+    },
+    {
+        "category": "gov_tenders",
+        "dataset": "gov_tenders_digest",
+        "title": "Government procurement tenders",
+        "label": "gov tenders",
+        "preview_file": TENDERS_FILE,
+        "count_key": "gov_tenders",
+        "preview_columns": ("source", "title", "buyer", "value_amount", "currency", "deadline", "days_to_deadline",
+                            "is_tech_tender"),
+        "full_pack_only": (),
+        "fields": (
+            ("source", "string", "", "UK_CONTRACTS_FINDER, UK_FIND_A_TENDER, EU_TED or US_SAM_GOV"),
+            ("country", "string", "", "UK, US or the TED buyer country code"),
+            ("title", "string", "", "notice title"),
+            ("buyer", "string", "", "contracting authority"),
+            ("value_amount", "number", "", "0 when no value is published"),
+            ("currency", "string", "", "currency code"),
+            ("reference", "string", "", "upstream notice / tender id"),
+            ("published_at", "string", "", "ISO-8601 publication time"),
+            ("deadline", "string", "", "ISO-8601 deadline; may be empty"),
+            ("notice_url", "string", "", "public notice page"),
+            ("days_to_deadline", "integer or null", "v4", "whole days from the run date to the deadline"),
+            ("is_tech_tender", "boolean", "v4 (v5 precision)", "IT / ICT / software / cloud / AI / cybersecurity tender"),
+            ("description", "string", "v4", "tender description where the source provides one"),
+        ),
+        "v5_changes": ("cross-portal deduplication (`dedupe_gov_tenders`): same title + buyer + deadline day merged, "
+                       "richer record kept",
+                       "higher-precision `is_tech_tender` (procurement boilerplate ignored)"),
+        "notes": ("Sort order: `value_amount` desc, then soonest `deadline`; expired notices are dropped.",),
+    },
+    {
+        "category": "cws",
+        "dataset": "cws_market_signals",
+        "title": "Chrome Web Store market signals",
+        "label": "Chrome extensions",
+        "preview_file": CWS_FILE,
+        "count_key": "cws_signals",
+        "preview_columns": ("name", "category", "users", "rating", "query_matched", "store_url", "growth_signal"),
+        "full_pack_only": (),
+        "fields": (
+            ("name", "string", "", "listing name"),
+            ("category", "string", "", "store category"),
+            ("users", "integer", "", "installed users"),
+            ("rating", "number 0-5", "", "average rating"),
+            ("rating_count", "integer", "", "number of ratings"),
+            ("item_id", "string", "", "32-char extension id"),
+            ("store_url", "string", "", "public listing URL"),
+            ("summary", "string", "", "short listing description"),
+            ("query_matched", "string", "", "search queries that surfaced the listing"),
+            ("growth_signal", "string", "v4", "high_velocity, underserved_niche, emerging or standard"),
+            ("opportunity_score", "integer 0-100", "v5", "reach + underserved replacement + proven demand + reviews"),
+        ),
+        "v5_changes": ("`opportunity_score` (0-100) for every listing",),
+        "notes": (),
+    },
+]
+
+
+def dataset_schema(category: str) -> Optional[Dict[str, Any]]:
+    """Return the :data:`DATASET_SCHEMAS` entry for ``form_d``, ``gov_tenders`` or ``cws``."""
+    return next((d for d in DATASET_SCHEMAS if d["category"] == category), None)
+
+
+def _codes(names: Iterable[str]) -> str:
+    return ", ".join("`{}`".format(n) for n in names)
+
+
+def _field_groups(ds: Mapping[str, Any]) -> Dict[str, List[str]]:
+    preview = set(ds["preview_columns"])
+    private = set(ds["full_pack_only"])
+    groups: Dict[str, List[str]] = {"private": [], "v5": [], "extra": []}
+    for name, _ftype, since, _desc in ds["fields"]:
+        if name in private:
+            groups["private"].append(name)
+        elif name in preview:
+            continue
+        elif since.startswith("v5"):
+            groups["v5"].append(name)
+        else:
+            groups["extra"].append(name)
+    return groups
+
+
+def schema_markdown() -> str:
+    """Markdown documentation of the v5 schemas of all three datasets (preview vs. full-pack fields)."""
+    lines = [
+        "# b2b-intel data schema ({})".format(SCHEMA_VERSION),
+        "",
+        "Three daily datasets built only from official public records. The free previews (`sample_*_preview.csv`) "
+        "carry the top {} rows and a subset of columns; the full daily packs (CSV + JSON + `executive_brief.md` + "
+        "`manifest.json`) carry every field below. All v4 files and preview columns are unchanged in v5.".format(
+            PREVIEW_ROWS),
+        "",
+    ]
+    for ds in DATASET_SCHEMAS:
+        preview = set(ds["preview_columns"])
+        private = set(ds["full_pack_only"])
+        lines += [
+            "## {} (`{}`)".format(ds["title"], ds["dataset"]),
+            "",
+            "- Free preview: `{}` (top {} rows)".format(ds["preview_file"], PREVIEW_ROWS),
+            "- Preview columns: {}".format(_codes(ds["preview_columns"])),
+            "- `manifest.json` count key: `counts.{}`".format(ds["count_key"]),
+            "",
+            "| Field | Type | Since | Availability | Description |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for name, ftype, since, desc in ds["fields"]:
+            if name in private:
+                where = "full pack only (never in previews)"
+            elif name in preview:
+                where = "preview + full pack"
+            else:
+                where = "full pack"
+            lines.append("| `{}` | {} | {} | {} | {} |".format(name, ftype, since or "-", where, desc))
+        lines.append("")
+        lines += ["- v5: {}".format(change) for change in ds.get("v5_changes", ())]
+        lines += ["- {}".format(note) for note in ds.get("notes", ())]
+        lines.append("")
+    lines += [
+        "## Full-pack only fields",
+        "",
+        "`executives` and `primary_executive` (Form D related persons) are only shipped in the paid full pack and are "
+        "never published in the free previews. Every other field marked `full pack` is also absent from the previews.",
+        "",
+        "## Classification summary (`manifest.json`)",
+        "",
+        "`classification` carries `form_d_tech_leads`, `form_d_funding_tiers`, `gov_tech_tenders`, "
+        "`cws_growth_signals` and the v5 `form_d_b2b_icp_leads`. A count of 0 in `counts` means the source failed or "
+        "returned nothing; records are never fabricated or backfilled.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def manifest_record_count(category: str, manifest: Optional[Mapping[str, Any]]) -> Optional[int]:
+    """Today's record count for a pack category from ``manifest.json`` (``bundle`` = sum of all 3)."""
+    if not isinstance(manifest, Mapping):
+        return None
+    counts = manifest.get("counts")
+    if not isinstance(counts, Mapping):
+        return None
+    if category == "bundle":
+        values = [to_optional_int(counts.get(d["count_key"])) for d in DATASET_SCHEMAS]
+        return None if any(v is None for v in values) else sum(v for v in values if v is not None)
+    ds = dataset_schema(category)
+    return None if ds is None else to_optional_int(counts.get(ds["count_key"]))
+
+
+def pack_v5_unlocks(category: str, manifest: Optional[Mapping[str, Any]] = None) -> List[str]:
+    """What the full pack of ``category`` unlocks beyond the free 10-row preview (v5 schema)."""
+    count = manifest_record_count(category, manifest)
+    ds = dataset_schema(category)
+    if ds is not None:
+        groups = _field_groups(ds)
+        if count is not None:
+            out = ["All {} records of today's run (the free preview shows only the top {})".format(count, PREVIEW_ROWS)]
+        else:
+            out = ["The complete daily dataset (the free preview shows only the top {} rows)".format(PREVIEW_ROWS)]
+        if groups["private"]:
+            out.append("Full-pack only: {} (never in previews)".format(_codes(groups["private"])))
+        if groups["v5"]:
+            out.append("v5 columns: {}".format(_codes(groups["v5"])))
+        else:
+            out += ["v5: {}".format(change) for change in ds.get("v5_changes", ())]
+        if groups["extra"]:
+            out.append("Extra columns: {}".format(_codes(groups["extra"])))
+        out.append("CSV + JSON + `executive_brief.md` + `manifest.json`")
+        return out
+    if category == "bundle":
+        if count is not None:
+            out = ["All 3 full daily packs in one zip ({} records today)".format(count)]
+        else:
+            out = ["All 3 full daily packs in one zip"]
+        for item in DATASET_SCHEMAS:
+            groups = _field_groups(item)
+            parts = []
+            if groups["private"]:
+                parts.append("full-pack only {}".format(_codes(groups["private"])))
+            if groups["v5"]:
+                parts.append("v5 {}".format(_codes(groups["v5"])))
+            else:
+                parts += ["v5 {}".format(change) for change in item.get("v5_changes", ())]
+            out.append("{}: {}".format(item["title"], "; ".join(parts)))
+        out.append("Previews, `executive_brief.md` and `manifest.json` included")
+        return out
+    if category == "pro_suite":
+        return [
+            "Self-hosted Python source of the `b2b-intel` pipeline that produces every v5 field of all 3 datasets",
+            "Run it on your own schedule and infrastructure instead of buying daily packs",
+            "Ships with offline tests (see the live llms.txt description)",
+        ]
+    return []
+
+
+# ----------------------------------------------------------------------------- pack advisor
+
+DATASET_CATEGORIES = ("form_d", "gov_tenders", "cws")
+RECOMMEND_CATEGORIES = ("bundle", "pro_suite", "form_d", "gov_tenders", "cws")
+_GENERIC_FIT = {"bundle": 5, "pro_suite": 4, "form_d": 3, "gov_tenders": 2, "cws": 1}
+GOAL_KEYWORDS: Dict[str, Sequence[str]] = {
+    "form_d": ("startup", "startups", "form d", "formd", "sec", "edgar", "vc", "vcs", "venture", "funded",
+               "funding", "fundraise", "raised", "icp", "lead", "leads", "prospect", "prospects", "outbound"),
+    "gov_tenders": ("tender", "tenders", "rfp", "rfps", "rfq", "procurement", "gov", "government", "public sector",
+                    "bid", "bids", "contract", "contracts", "ted", "sam gov"),
+    "cws": ("chrome", "extension", "extensions", "cws", "niche", "niches", "browser", "web store", "plugin",
+            "plugins"),
+    "bundle": ("all", "bundle", "everything", "all in one", "complete"),
+    "pro_suite": ("self hosted", "selfhosted", "pipeline", "automation", "automate", "scraper", "scrapers",
+                  "scraping", "python", "source", "code"),
+}
+_GOAL_PATTERNS = {
+    cat: tuple(
+        (kw, re.compile("(?<![a-z0-9])" + "\\s+".join(re.escape(w) for w in kw.split()) + "(?![a-z0-9])"))
+        for kw in kws
+    )
+    for cat, kws in GOAL_KEYWORDS.items()
+}
+_PACK_PITCH = {
+    "form_d": "Daily SEC Form D funded startups: newly funded US companies scored for outbound (is_tech, "
+              "funding_tier, lead_score) plus v5 B2B ICP and funding-completion fields.",
+    "gov_tenders": "Active UK/EU/US government tenders sorted by value with deadlines, v5 cross-portal "
+                   "deduplication and higher-precision tech flags.",
+    "cws": "Chrome Web Store AI & productivity listings with growth_signal and the v5 opportunity_score for "
+           "spotting extension niches.",
+    "bundle": "All three daily packs (Form D, gov tenders, Chrome Web Store) in one zip.",
+    "pro_suite": "Self-hosted Python pipeline source: generate the v5 datasets yourself on your own schedule.",
+}
+
+
+def match_goal(goal: Optional[str]) -> Dict[str, List[str]]:
+    """Map pack categories to the ``goal`` keywords they matched (case-insensitive, whole words)."""
+    text = re.sub("[-_./]+", " ", str(goal or "")[:500].casefold())
+    hits: Dict[str, List[str]] = {}
+    for cat in RECOMMEND_CATEGORIES:
+        found = [kw for kw, pattern in _GOAL_PATTERNS[cat] if pattern.search(text)]
+        if found:
+            hits[cat] = found
+    return hits
+
+
+def _today_line(category: str, manifest: Optional[Mapping[str, Any]]) -> str:
+    if not isinstance(manifest, Mapping):
+        return ""
+    count = manifest_record_count(category, manifest)
+    if count is None:
+        return ""
+    cls = manifest.get("classification")
+    cls = cls if isinstance(cls, Mapping) else {}
+    date = manifest.get("run_date")
+    prefix = "Today's run ({})".format(date) if date else "Today's run"
+    extras: List[str] = []
+    if category == "form_d":
+        noun = "Form D leads"
+        for key, label in (("form_d_tech_leads", "tech"), ("form_d_b2b_icp_leads", "v5 B2B ICP")):
+            value = to_optional_int(cls.get(key))
+            if value is not None:
+                extras.append("{} {}".format(value, label))
+    elif category == "gov_tenders":
+        noun = "active tenders"
+        value = to_optional_int(cls.get("gov_tech_tenders"))
+        if value is not None:
+            extras.append("{} tech".format(value))
+    elif category == "cws":
+        noun = "extension listings"
+        signals = cls.get("cws_growth_signals")
+        if isinstance(signals, Mapping):
+            for key in ("underserved_niche", "high_velocity", "emerging"):
+                value = to_optional_int(signals.get(key))
+                if value is not None:
+                    extras.append("{} {}".format(value, key))
+    else:
+        noun = "records across 3 datasets"
+    return "{}: {} {}{}.".format(prefix, count, noun, " ({})".format(", ".join(extras)) if extras else "")
+
+
+def _bundle_savings(catalog: Sequence[Mapping[str, Any]], bundle_price: Optional[float]) -> str:
+    if bundle_price is None:
+        return ""
+    cheapest: Dict[str, float] = {}
+    for entry in catalog:
+        if not isinstance(entry, Mapping):
+            continue
+        price = to_optional_float(entry.get("price_usd"))
+        cat = entry.get("category")
+        if cat in DATASET_CATEGORIES and price is not None:
+            cheapest[cat] = min(price, cheapest.get(cat, price))
+    if len(cheapest) != len(DATASET_CATEGORIES):
+        return ""
+    separate = sum(cheapest.values())
+    if separate <= bundle_price:
+        return ""
+    return "Saves ${:g} vs. buying the 3 packs separately (${:g}).".format(separate - bundle_price, separate)
+
+
+def _rank_packs(catalog: Optional[Iterable[Mapping[str, Any]]], manifest: Optional[Mapping[str, Any]], goal: Any,
+                max_budget_usd: Any, self_hosted: bool):
+    budget = None
+    if max_budget_usd is not None:
+        budget = to_optional_float(max_budget_usd)
+        if budget is None or budget < 0:
+            raise ValueError("max_budget_usd must be a number >= 0")
+    entries = [e for e in (catalog or ()) if isinstance(e, Mapping)]
+    hits = match_goal(goal)
+    datasets = [cat for cat in DATASET_CATEGORIES if cat in hits]
+    # The bundle beats any single pack once the goal spans 2+ datasets.
+    best_dataset = max((10 * len(hits[d]) + _GENERIC_FIT[d] for d in datasets), default=0)
+    scored = []
+    excluded: List[Dict[str, Any]] = []
+    for index, entry in enumerate(entries):
+        cat = entry.get("category") or categorize_pack(str(entry.get("title") or ""))
+        if cat not in _GENERIC_FIT or not entry.get("checkout_url"):
+            continue
+        price = to_optional_float(entry.get("price_usd"))
+        if budget is not None and (price is None or price > budget):
+            excluded.append({"title": entry.get("title"), "category": cat, "price_usd": price,
+                             "checkout_url": entry.get("checkout_url"),
+                             "reason": "over budget" if price is not None else "price unknown"})
+            continue
+        matched = list(hits.get(cat, ()))
+        score = 10 * len(matched) + _GENERIC_FIT[cat]
+        if cat == "bundle" and len(datasets) == 1:
+            score += 4
+        elif cat == "bundle" and len(datasets) >= 2:
+            score = max(score, best_dataset) + 6
+        if cat == "pro_suite" and self_hosted:
+            score += 50
+        scored.append((-score, price if price is not None else float("inf"), index, cat, score, price, matched, entry))
+    scored.sort(key=lambda item: item[:3])
+    recommendations: List[Dict[str, Any]] = []
+    for rank, (_neg, _sort_price, _index, cat, score, price, matched, entry) in enumerate(scored, 1):
+        parts = [_PACK_PITCH[cat]]
+        if matched:
+            parts.append("Matches your goal: {}.".format(", ".join(matched)))
+        covered = cat == "bundle" and bool(datasets)
+        if covered:
+            labels = [str((dataset_schema(d) or {}).get("label", d)) for d in datasets]
+            parts.append("Covers every dataset you asked about ({}).".format(", ".join(labels)))
+        if cat == "pro_suite" and self_hosted:
+            parts.append("You asked for a self-hosted option.")
+        if not matched and not covered and not (cat == "pro_suite" and self_hosted):
+            parts.append("Alternative pick." if (hits or self_hosted) else "General best-fit pick.")
+        if cat == "bundle":
+            parts.append(_bundle_savings(entries, price))
+        parts.append(_today_line(cat, manifest))
+        recommendations.append({
+            "rank": rank,
+            "title": entry.get("title"),
+            "category": cat,
+            "price_usd": price,
+            "currency": entry.get("currency") or "USDC",
+            "checkout_url": entry.get("checkout_url"),
+            "pack_id": entry.get("pack_id"),
+            "description": entry.get("description") or "",
+            "score": score,
+            "matched_keywords": matched,
+            "rationale": " ".join(p for p in parts if p),
+            "v5_unlocks": pack_v5_unlocks(cat, manifest),
+            "record_count": manifest_record_count(cat, manifest),
+        })
+    return recommendations, excluded, hits
+
+
+def recommend_packs(catalog: Optional[Iterable[Mapping[str, Any]]], manifest: Optional[Mapping[str, Any]] = None, *,
+                    goal: str = "", max_budget_usd: Optional[float] = None,
+                    self_hosted: bool = False) -> List[Dict[str, Any]]:
+    """Rank live ``llms.txt`` catalog entries for a buyer goal (deterministic, offline).
+
+    ``goal`` keywords map to packs (startup / form d / vc / funded / icp -> Form D; tender / rfp /
+    procurement / gov -> Gov Tenders; chrome / extension / cws / niche -> CWS; all / bundle /
+    everything -> Bundle; self-hosted / pipeline / automation / scraper / python / source -> Pro Suite).
+    Packs priced above ``max_budget_usd`` (or with an unknown price when a budget is set) are dropped;
+    ``self_hosted`` boosts the Pro Suite. An empty or generic goal ranks Bundle, Pro Suite, then the
+    individual packs. Only entries from ``catalog`` are returned -- no URL or price is invented.
+    """
+    return _rank_packs(catalog, manifest, goal, max_budget_usd, bool(self_hosted))[0]
+
+
+def build_recommendations(catalog: Optional[Iterable[Mapping[str, Any]]], manifest: Optional[Mapping[str, Any]] = None,
+                          *, goal: str = "", max_budget_usd: Optional[float] = None, self_hosted: bool = False,
+                          base_url: Optional[str] = None) -> Dict[str, Any]:
+    """JSON-friendly report around :func:`recommend_packs` (goal, matched categories, exclusions)."""
+    recommendations, excluded, hits = _rank_packs(catalog, manifest, goal, max_budget_usd, bool(self_hosted))
+    meta = manifest if isinstance(manifest, Mapping) else {}
+    report: Dict[str, Any] = {
+        "goal": str(goal or ""),
+        "max_budget_usd": to_optional_float(max_budget_usd),
+        "self_hosted": bool(self_hosted),
+        "matched_categories": [cat for cat in RECOMMEND_CATEGORIES if cat in hits],
+        "generic": not hits and not self_hosted,
+        "run_date": meta.get("run_date"),
+        "schema_version": meta.get("schema_version"),
+        "count": len(recommendations),
+        "recommendations": recommendations,
+        "excluded": excluded,
+        "note": "Prices and checkout links are parsed live from llms.txt (Base USDC). Free previews carry only "
+                "the top {} rows; v5_unlocks lists what each full pack adds.".format(PREVIEW_ROWS),
+    }
+    if base_url:
+        report["storefront"] = base_url
+        report["llms_txt"] = urllib.parse.urljoin(base_url, LLMS_FILE)
+    return report
+
+
+def fetch_recommendations(base_url: Optional[str] = None, *, goal: str = "", max_budget_usd: Optional[float] = None,
+                          self_hosted: bool = False, transport: Optional[Transport] = None,
+                          timeout: float = DEFAULT_TIMEOUT, allow_private: bool = False) -> Dict[str, Any]:
+    """Fetch ``llms.txt`` (required) and ``manifest.json`` (optional) and return :func:`build_recommendations`."""
+    base = resolve_base_url(base_url, allow_private=allow_private)
+    kw = dict(transport=transport, timeout=timeout, allow_private=allow_private)
+    catalog = parse_checkout_catalog(fetch_llms_txt(base, **kw))  # type: ignore[arg-type]
+    manifest: Optional[Dict[str, Any]] = None
+    manifest_error = None
+    try:
+        manifest = fetch_manifest(base, **kw)  # type: ignore[arg-type]
+    except B2BIntelError as exc:
+        LOG.warning("could not load manifest for recommendations: %s", exc)
+        manifest_error = str(exc)
+    report = build_recommendations(catalog, manifest, goal=goal, max_budget_usd=max_budget_usd,
+                                   self_hosted=self_hosted, base_url=base)
+    if manifest_error:
+        report["manifest_error"] = manifest_error
+    return report

@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -98,8 +99,8 @@ class EnvMixin:
 
 class TestPackage(unittest.TestCase):
     def test_version_and_user_agent(self):
-        self.assertEqual(b2b_intel_mcp.__version__, "0.1.0")
-        self.assertEqual(c.USER_AGENT, "b2b-intel-mcp/0.1.0 (+https://github.com/tuonili/b2b-intel)")
+        self.assertEqual(b2b_intel_mcp.__version__, "0.2.0")
+        self.assertEqual(c.USER_AGENT, "b2b-intel-mcp/0.2.0 (+https://github.com/tuonili/b2b-intel)")
         self.assertEqual(c.DEFAULT_BASE_URL, BASE)
 
     def test_metadata_files(self):
@@ -107,7 +108,7 @@ class TestPackage(unittest.TestCase):
         with open(os.path.join(root, "server.json"), encoding="utf-8") as fh:
             server = json.load(fh)
         self.assertEqual(server["name"], "io.github.tuonili/b2b-intel")
-        self.assertEqual(server["version"], "0.1.0")
+        self.assertEqual(server["version"], "0.2.0")
         self.assertEqual(server["repository"], {"url": "https://github.com/tuonili/b2b-intel", "source": "github"})
         with open(os.path.join(root, "glama.json"), encoding="utf-8") as fh:
             self.assertEqual(json.load(fh)["maintainers"], ["tuonili"])
@@ -379,7 +380,7 @@ def run_cli(argv, transport=None, stdin=None):
 class TestCLI(EnvMixin, unittest.TestCase):
     def test_version_and_help(self):
         code, out, _ = run_cli(["--version"])
-        self.assertEqual((code, out.strip()), (0, "b2b-intel-mcp 0.1.0"))
+        self.assertEqual((code, out.strip()), (0, "b2b-intel-mcp 0.2.0"))
         for argv in (["--help"], ["mcp", "--help"], ["form-d", "--help"]):
             code, out, _ = run_cli(argv)
             self.assertEqual(code, 0)
@@ -480,7 +481,7 @@ class TestMCPServer(EnvMixin, unittest.TestCase):
     def test_initialize_and_ping(self):
         result = rpc(self.server, "initialize", {"protocolVersion": "2024-11-05"})["result"]
         self.assertEqual(result["protocolVersion"], "2024-11-05")
-        self.assertEqual(result["serverInfo"], {"name": "b2b-intel-mcp", "version": "0.1.0"})
+        self.assertEqual(result["serverInfo"], {"name": "b2b-intel-mcp", "version": "0.2.0"})
         self.assertIn("tools", result["capabilities"])
         self.assertIsNone(self.server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}))
         self.assertTrue(self.server.initialized)
@@ -501,7 +502,7 @@ class TestMCPServer(EnvMixin, unittest.TestCase):
         tools = rpc(self.server, "tools/list")["result"]["tools"]
         self.assertEqual([t["name"] for t in tools], [
             "b2b_intel_summary", "b2b_intel_form_d_preview", "b2b_intel_tenders_preview", "b2b_intel_cws_preview",
-            "b2b_intel_catalog"])
+            "b2b_intel_catalog", "b2b_intel_recommend_pack"])
         for t in tools:
             self.assertEqual(t["inputSchema"]["type"], "object")
             self.assertIn("base_url", t["inputSchema"]["properties"])
@@ -568,7 +569,8 @@ class TestMCPServer(EnvMixin, unittest.TestCase):
     def test_resources(self):
         resources = rpc(self.server, "resources/list")["result"]["resources"]
         self.assertEqual([(r["uri"], r["mimeType"]) for r in resources],
-                         [("b2b-intel://manifest", "application/json"), ("b2b-intel://llms", "text/markdown")])
+                         [("b2b-intel://manifest", "application/json"), ("b2b-intel://llms", "text/markdown"),
+                          ("b2b-intel://schema", "text/markdown")])
         content = rpc(self.server, "resources/read", {"uri": "b2b-intel://manifest"})["result"]["contents"][0]
         self.assertEqual(json.loads(content["text"])["counts"]["cws_signals"], 19)
         content = rpc(self.server, "resources/read", {"uri": "b2b-intel://llms"})["result"]["contents"][0]
@@ -581,7 +583,7 @@ class TestMCPServer(EnvMixin, unittest.TestCase):
     def test_prompts(self):
         prompts = rpc(self.server, "prompts/list")["result"]["prompts"]
         self.assertEqual([p["name"] for p in prompts],
-                         ["daily_funded_prospects", "gov_it_rfp_triage", "chrome_niche_opportunity"])
+                         ["daily_funded_prospects", "gov_it_rfp_triage", "chrome_niche_opportunity", "b2b_intel_brief"])
         res = rpc(self.server, "prompts/get", {"name": "daily_funded_prospects",
                                                "arguments": {"min_score": "70", "state": "CA"}})["result"]
         text = res["messages"][0]["content"]["text"]
@@ -616,7 +618,7 @@ class TestStdio(EnvMixin, unittest.TestCase):
         self.assertEqual(m.serve(stdin, out, transport=FakeTransport()), 0)
         replies = [json.loads(line) for line in out.getvalue().splitlines()]
         self.assertEqual([r.get("id") for r in replies], [1, 2, 3, None, 4])
-        self.assertEqual(len(replies[1]["result"]["tools"]), 5)
+        self.assertEqual(len(replies[1]["result"]["tools"]), 6)
         self.assertIn("München", replies[2]["result"]["messages"][0]["content"]["text"])
         self.assertEqual(replies[3]["error"]["code"], -32700)
 
@@ -632,6 +634,381 @@ class TestStdio(EnvMixin, unittest.TestCase):
         replies = [json.loads(line) for line in out.getvalue().splitlines()]
         self.assertEqual(replies[0]["error"]["code"], -32700)
         self.assertEqual(replies[1]["result"], {})
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MANIFEST_V5 = dict(MANIFEST, schema_version="v5", classification={
+    "form_d_tech_leads": 2,
+    "form_d_funding_tiers": {"seed": 2, "series_a_b": 1},
+    "gov_tech_tenders": 3,
+    "cws_growth_signals": {"emerging": 1, "high_velocity": 1, "underserved_niche": 1, "standard": 1},
+    "form_d_b2b_icp_leads": 3,
+    "future_metric": 7,
+})
+FILES_V5 = dict(FILES, **{"manifest.json": json.dumps(MANIFEST_V5)})
+
+URL_FORM_D = "https://shieldz.cash/unlock/AIJSRZwSNAJ_neiFkKJM"
+URL_TENDERS = "https://shieldz.cash/unlock/Hh9_A1_hcp6sa5GmC8xv"
+URL_CWS = "https://shieldz.cash/unlock/y5MdzPMBZzy1y2C6dbgS"
+URL_BUNDLE = "https://shieldz.cash/unlock/oV749dVXg0XtYKir2O1n"
+URL_PRO = "https://shieldz.cash/unlock/rOb0ryXNbyiJ4EIk_SEX"
+
+
+def _load_json(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class TestV020Metadata(unittest.TestCase):
+    def test_pyproject_and_server_json(self):
+        with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+            pyproject = fh.read()
+        self.assertIn('version = "0.2.0"', pyproject)
+        self.assertIn("dependencies = []", pyproject)
+        self.assertEqual(_load_json("server.json")["version"], b2b_intel_mcp.__version__)
+
+    def test_well_known_mcp_json(self):
+        server = _load_json("server.json")
+        mcp = _load_json(".well-known", "mcp.json")
+        for key in ("name", "title", "version", "websiteUrl", "repository"):
+            self.assertEqual(mcp[key], server[key], key)
+        self.assertEqual(mcp["version"], "0.2.0")
+        self.assertEqual(mcp["protocolVersion"], m.PROTOCOL_VERSION)
+        runners = {t["runner"]: t for t in mcp["transports"]}
+        self.assertEqual(set(runners), {"uvx", "pipx"})
+        self.assertTrue(all(t["type"] == "stdio" for t in mcp["transports"]))
+        self.assertEqual(runners["uvx"]["args"],
+                         ["--from", "git+https://github.com/tuonili/b2b-intel.git", "b2b-intel", "mcp"])
+        self.assertIn("git+https://github.com/tuonili/b2b-intel.git", runners["pipx"]["args"])
+        self.assertEqual(mcp["capabilities"]["tools"], [t["name"] for t in m.TOOLS])
+        self.assertEqual(mcp["capabilities"]["resources"], [r["uri"] for r in m.RESOURCES])
+        self.assertEqual(mcp["capabilities"]["prompts"], [p["name"] for p in m.PROMPTS])
+
+    def test_well_known_agent_card(self):
+        card = _load_json(".well-known", "agent-card.json")
+        self.assertEqual(card["name"], "b2b-intel")
+        self.assertEqual(card["url"], BASE)
+        self.assertEqual(card["version"], "0.2.0")
+        for key in ("description", "capabilities", "defaultInputModes", "defaultOutputModes", "skills"):
+            self.assertIn(key, card)
+        skill_ids = [s["id"] for s in card["skills"]]
+        self.assertEqual(skill_ids, [t["name"] for t in m.TOOLS])
+        for skill in card["skills"]:
+            self.assertTrue(skill["name"] and skill["description"] and skill["tags"])
+        text = json.dumps(card)
+        self.assertIn(BASE + "llms.txt", text)
+        self.assertIn(BASE + "manifest.json", text)
+        self.assertIn("uvx --from git+https://github.com/tuonili/b2b-intel.git b2b-intel mcp", text)
+        self.assertNotIn("shieldz.cash", text)  # checkout links live only in llms.txt
+
+    def test_nojekyll(self):
+        path = os.path.join(ROOT, ".nojekyll")
+        self.assertTrue(os.path.isfile(path))
+        self.assertEqual(os.path.getsize(path), 0)
+
+    def test_package_exports(self):
+        self.assertIs(b2b_intel_mcp.recommend_packs, c.recommend_packs)
+        self.assertIs(b2b_intel_mcp.fetch_recommendations, c.fetch_recommendations)
+        self.assertIs(b2b_intel_mcp.schema_markdown, c.schema_markdown)
+        for name in b2b_intel_mcp.__all__:
+            self.assertTrue(hasattr(b2b_intel_mcp, name), name)
+
+    def test_no_hardcoded_checkout_links_in_package(self):
+        pkg = os.path.join(ROOT, "src", "b2b_intel_mcp")
+        for name in os.listdir(pkg):
+            if name.endswith(".py"):
+                with open(os.path.join(pkg, name), encoding="utf-8") as fh:
+                    self.assertIsNone(re.search(r"shieldz\.cash/unlock/[A-Za-z0-9_-]{4,}", fh.read()), name)
+
+
+class TestRecommendPacks(unittest.TestCase):
+    def setUp(self):
+        self.catalog = c.parse_checkout_catalog(LLMS)
+        self.live_urls = {e["checkout_url"] for e in self.catalog}
+
+    def cats(self, recs):
+        return [r["category"] for r in recs]
+
+    def test_generic_goal_orders_by_fit(self):
+        for goal in ("", "   ", "what should I buy?", "small business"):
+            with self.subTest(goal=goal):
+                recs = c.recommend_packs(self.catalog, goal=goal)
+                self.assertEqual(self.cats(recs), ["bundle", "pro_suite", "form_d", "gov_tenders", "cws"])
+                self.assertEqual([r["rank"] for r in recs], [1, 2, 3, 4, 5])
+                self.assertTrue(all("General best-fit pick." in r["rationale"] for r in recs[1:]))
+
+    def test_goal_keywords(self):
+        cases = {
+            "Funded startup ICP leads": ("form_d", URL_FORM_D, 19.0),
+            "VC-backed companies from Form-D": ("form_d", URL_FORM_D, 19.0),
+            "IT RFP / procurement": ("gov_tenders", URL_TENDERS, 29.0),
+            "sam.gov contracts": ("gov_tenders", URL_TENDERS, 29.0),
+            "Chrome extension niche": ("cws", URL_CWS, 9.0),
+            "CWS": ("cws", URL_CWS, 9.0),
+            "give me everything": ("bundle", URL_BUNDLE, 39.0),
+            "all-in-one bundle": ("bundle", URL_BUNDLE, 39.0),
+            "self-hosted python pipeline": ("pro_suite", URL_PRO, 29.0),
+            "scraper source for automation": ("pro_suite", URL_PRO, 29.0),
+        }
+        for goal, (cat, url, price) in cases.items():
+            with self.subTest(goal=goal):
+                top = c.recommend_packs(self.catalog, goal=goal)[0]
+                self.assertEqual((top["category"], top["checkout_url"], top["price_usd"]), (cat, url, price))
+                self.assertTrue(top["matched_keywords"])
+                self.assertIn("Matches your goal", top["rationale"])
+
+    def test_multi_dataset_goal_prefers_bundle(self):
+        recs = c.recommend_packs(self.catalog, goal="startups and gov tenders")
+        self.assertEqual(self.cats(recs)[:3], ["bundle", "gov_tenders", "form_d"])
+        recs = c.recommend_packs(self.catalog, goal="startups, tenders and chrome extensions")
+        self.assertEqual(recs[0]["category"], "bundle")
+        self.assertIn("Covers every dataset you asked about", recs[0]["rationale"])
+        self.assertIn("Saves $18 vs. buying the 3 packs separately ($57).", recs[0]["rationale"])
+
+    def test_budget(self):
+        self.assertEqual(self.cats(c.recommend_packs(self.catalog, goal="everything", max_budget_usd=20)),
+                         ["form_d", "cws"])
+        self.assertEqual(self.cats(c.recommend_packs(self.catalog, max_budget_usd=29)),
+                         ["pro_suite", "form_d", "gov_tenders", "cws"])
+        self.assertEqual(c.recommend_packs(self.catalog, max_budget_usd=5), [])
+        self.assertEqual(c.recommend_packs(self.catalog, max_budget_usd=0), [])
+        for bad in (-1, "abc", float("nan")):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    c.recommend_packs(self.catalog, max_budget_usd=bad)
+        report = c.build_recommendations(self.catalog, goal="tenders", max_budget_usd=20)
+        self.assertEqual({e["category"]: e["reason"] for e in report["excluded"]},
+                         {"gov_tenders": "over budget", "bundle": "over budget", "pro_suite": "over budget"})
+
+    def test_unknown_price_dropped_under_budget(self):
+        catalog = c.parse_checkout_catalog("- [Daily SEC Form D Feed](https://shieldz.cash/unlock/AbCdEf12)\n")
+        self.assertEqual(len(c.recommend_packs(catalog)), 1)
+        self.assertEqual(c.recommend_packs(catalog, max_budget_usd=100), [])
+        report = c.build_recommendations(catalog, max_budget_usd=100)
+        self.assertEqual(report["excluded"][0]["reason"], "price unknown")
+
+    def test_self_hosted_flag(self):
+        recs = c.recommend_packs(self.catalog, goal="startups", self_hosted=True)
+        self.assertEqual(recs[0]["category"], "pro_suite")
+        self.assertIn("self-hosted option", recs[0]["rationale"])
+        self.assertEqual(recs[1]["category"], "form_d")
+        recs = c.recommend_packs(self.catalog, self_hosted=True, max_budget_usd=20)
+        self.assertNotIn("pro_suite", self.cats(recs))
+
+    def test_manifest_counts_and_v5_unlocks(self):
+        recs = {r["category"]: r for r in c.recommend_packs(self.catalog, MANIFEST_V5, goal="startups")}
+        self.assertEqual(recs["form_d"]["record_count"], 25)
+        self.assertEqual(recs["gov_tenders"]["record_count"], 123)
+        self.assertEqual(recs["cws"]["record_count"], 19)
+        self.assertEqual(recs["bundle"]["record_count"], 167)
+        self.assertIsNone(recs["pro_suite"]["record_count"])
+        unlocks = " ".join(recs["form_d"]["v5_unlocks"])
+        for needle in ("All 25 records", "`executives`", "`primary_executive`", "`is_b2b_icp`",
+                       "`funding_completion_pct`", "`sec_cik_url`", "`executive_count`"):
+            self.assertIn(needle, unlocks)
+        self.assertIn("dedupe_gov_tenders", " ".join(recs["gov_tenders"]["v5_unlocks"]))
+        self.assertIn("`opportunity_score`", " ".join(recs["cws"]["v5_unlocks"]))
+        self.assertIn("167 records today", recs["bundle"]["v5_unlocks"][0])
+        self.assertIn("3 v5 B2B ICP", recs["form_d"]["rationale"])
+        for rec in recs.values():
+            self.assertTrue(rec["v5_unlocks"])
+            self.assertIn(rec["checkout_url"], self.live_urls)
+        no_manifest = c.recommend_packs(self.catalog, goal="startups")[0]
+        self.assertIsNone(no_manifest["record_count"])
+        self.assertIn("complete daily dataset", no_manifest["v5_unlocks"][0])
+
+    def test_only_live_entries(self):
+        self.assertEqual(c.recommend_packs([]), [])
+        self.assertEqual(c.recommend_packs(None), [])
+        other = c.parse_checkout_catalog("- [Plain Pack — $3 USDC](https://shieldz.cash/unlock/AbCdEf12)\n")
+        self.assertEqual(c.recommend_packs(other), [])
+        rotated = LLMS.replace("AIJSRZwSNAJ_neiFkKJM", "RotatedFormD_0001")
+        top = c.recommend_packs(c.parse_checkout_catalog(rotated), goal="form d")[0]
+        self.assertEqual(top["checkout_url"], "https://shieldz.cash/unlock/RotatedFormD_0001")
+        recs = c.recommend_packs(self.catalog + ["junk", None, {"title": "No URL Bundle", "category": "bundle"}])
+        self.assertEqual(len(recs), 5)
+
+    def test_deterministic_and_report(self):
+        a = c.build_recommendations(self.catalog, MANIFEST_V5, goal="Chrome niche", base_url=BASE)
+        b = c.build_recommendations(self.catalog, MANIFEST_V5, goal="Chrome niche", base_url=BASE)
+        self.assertEqual(a, b)
+        self.assertEqual(a["matched_categories"], ["cws"])
+        self.assertFalse(a["generic"])
+        self.assertEqual((a["run_date"], a["schema_version"], a["count"]), ("2026-12-14", "v5", 5))
+        self.assertEqual(a["llms_txt"], BASE + "llms.txt")
+        self.assertTrue(c.build_recommendations(self.catalog)["generic"])
+        json.dumps(a)  # JSON-serialisable
+
+
+class TestRecommendCLI(EnvMixin, unittest.TestCase):
+    def test_json(self):
+        code, out, err = run_cli(["recommend", "--goal", "funded startups"], transport=FakeTransport(FILES_V5))
+        self.assertEqual((code, err), (0, ""))
+        data = json.loads(out)
+        self.assertEqual(data["goal"], "funded startups")
+        self.assertEqual(data["recommendations"][0]["checkout_url"], URL_FORM_D)
+        self.assertEqual(data["recommendations"][0]["record_count"], 25)
+        self.assertEqual(data["schema_version"], "v5")
+        code, out, _ = run_cli(["recommend", "--max-budget", "10"])
+        self.assertEqual([r["category"] for r in json.loads(out)["recommendations"]], ["cws"])
+        code, out, _ = run_cli(["recommend", "--self-hosted", "--format", "json"])
+        self.assertEqual(json.loads(out)["recommendations"][0]["checkout_url"], URL_PRO)
+
+    def test_markdown(self):
+        code, out, _ = run_cli(["recommend", "--goal", "funded startups", "--format", "markdown"],
+                               transport=FakeTransport(FILES_V5))
+        self.assertEqual(code, 0)
+        self.assertIn("# b2b-intel pack recommendations", out)
+        self.assertIn("- Goal: funded startups", out)
+        self.assertIn("| 1 | Daily SEC Form D Funded Startups Feed | $19 USDC | {} |".format(URL_FORM_D), out)
+        self.assertIn("Full-pack only: `executives`, `primary_executive` (never in previews)", out)
+        self.assertIn("- Records in today's run: 25", out)
+        code, out, _ = run_cli(["recommend", "--max-budget", "1", "--format", "markdown"])
+        self.assertEqual(code, 0)
+        self.assertIn("_No pack in llms.txt matches these constraints._", out)
+        self.assertIn("Excluded by budget:", out)
+        code, out, _ = run_cli(["recommend", "--format", "markdown"])
+        self.assertIn("_(none: general best fit)_", out)
+
+    def test_errors(self):
+        for argv in (["recommend", "--max-budget", "-5"], ["recommend", "--max-budget", "abc"],
+                     ["recommend", "--format", "csv"], ["recommend", "--base-url", "http://10.0.0.1/"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(run_cli(argv)[0], 2)
+        code, out, err = run_cli(["recommend"], transport=FakeTransport(fail={"llms.txt"}))
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("simulated network failure", err)
+        code, out, _ = run_cli(["recommend", "--format", "markdown"], transport=FakeTransport(fail={"manifest.json"}))
+        self.assertEqual(code, 0)
+        self.assertIn("manifest.json unavailable", out)
+
+    def test_help_lists_recommend(self):
+        code, out, _ = run_cli(["--help"])
+        self.assertIn("recommend", out)
+        code, out, _ = run_cli(["recommend", "--help"])
+        for flag in ("--goal", "--max-budget", "--self-hosted", "--format"):
+            self.assertIn(flag, out)
+
+
+class TestRecommendTool(EnvMixin, unittest.TestCase):
+    def test_recommend_tool(self):
+        server = m.MCPServer(transport=FakeTransport(FILES_V5))
+        result, payload = tool(server, "b2b_intel_recommend_pack", {"goal": "gov tenders rfp", "max_budget_usd": 30})
+        self.assertFalse(result["isError"])
+        self.assertEqual(payload["recommendations"][0]["category"], "gov_tenders")
+        self.assertEqual(payload["recommendations"][0]["checkout_url"], URL_TENDERS)
+        self.assertEqual(payload["recommendations"][0]["record_count"], 123)
+        self.assertEqual([e["category"] for e in payload["excluded"]], ["bundle"])
+        _, payload = tool(server, "b2b_intel_recommend_pack", {"self_hosted": True})
+        self.assertEqual(payload["recommendations"][0]["category"], "pro_suite")
+        _, payload = tool(server, "b2b_intel_recommend_pack")
+        self.assertTrue(payload["generic"])
+        self.assertEqual(payload["recommendations"][0]["category"], "bundle")
+
+    def test_recommend_tool_errors(self):
+        server = m.MCPServer(transport=FakeTransport())
+        for args in ({"max_budget_usd": -1}, {"max_budget_usd": "5"}, {"self_hosted": "yes"}, {"goal": 5},
+                     {"budget": 5}):
+            with self.subTest(args=args):
+                result, _ = tool(server, "b2b_intel_recommend_pack", args)
+                self.assertTrue(result["isError"])
+        result, _ = tool(m.MCPServer(transport=FakeTransport(fail={"llms.txt"})), "b2b_intel_recommend_pack")
+        self.assertTrue(result["isError"])
+        result, payload = tool(m.MCPServer(transport=FakeTransport(fail={"manifest.json"})), "b2b_intel_recommend_pack")
+        self.assertFalse(result["isError"])
+        self.assertIn("manifest_error", payload)
+        self.assertIsNone(payload["recommendations"][0]["record_count"])
+
+
+class TestSchemaResourceAndBrief(EnvMixin, unittest.TestCase):
+    def test_schema_resource_is_offline(self):
+        transport = FakeTransport({})
+        server = m.MCPServer(transport=transport)
+        content = rpc(server, "resources/read", {"uri": "b2b-intel://schema"})["result"]["contents"][0]
+        self.assertEqual(transport.urls, [])
+        self.assertEqual((content["uri"], content["mimeType"]), ("b2b-intel://schema", "text/markdown"))
+        text = content["text"]
+        for needle in ("# b2b-intel data schema (v5)", "`form_d_funded_leads`", "`gov_tenders_digest`",
+                       "`cws_market_signals`", "| `primary_executive` | string | v5 | full pack only (never in previews) |",
+                       "| `executives` | list of strings | - | full pack only (never in previews) |",
+                       "| `lead_score` | integer 0-100 | v4 | preview + full pack |",
+                       "| `is_b2b_icp` | boolean | v5 | full pack |", "dedupe_gov_tenders", "`opportunity_score`",
+                       "form_d_b2b_icp_leads"):
+            self.assertIn(needle, text)
+        self.assertEqual(text, c.schema_markdown())
+
+    def test_schema_matches_published_previews(self):
+        for ds in c.DATASET_SCHEMAS:
+            with self.subTest(dataset=ds["dataset"]):
+                with open(os.path.join(ROOT, ds["preview_file"]), encoding="utf-8") as fh:
+                    header = fh.readline().strip().lstrip("﻿").split(",")
+                self.assertEqual(tuple(header), ds["preview_columns"])
+                names = [f[0] for f in ds["fields"]]
+                self.assertTrue(set(ds["preview_columns"]) <= set(names))
+                self.assertFalse(set(ds["full_pack_only"]) & set(ds["preview_columns"]))
+
+    def test_brief_prompt(self):
+        server = m.MCPServer(transport=FakeTransport())
+        listed = {p["name"]: p for p in rpc(server, "prompts/list")["result"]["prompts"]}
+        self.assertEqual(listed["b2b_intel_brief"]["arguments"][0]["name"], "focus")
+        self.assertFalse(listed["b2b_intel_brief"]["arguments"][0]["required"])
+
+        def text(arguments=None):
+            params = {"name": "b2b_intel_brief"}
+            if arguments is not None:
+                params["arguments"] = arguments
+            return rpc(server, "prompts/get", params)["result"]["messages"][0]["content"]["text"]
+
+        default = text()
+        for needle in ("b2b_intel_summary", "b2b-intel://schema", "b2b_intel_recommend_pack", "goal='all'",
+                       "Base USDC", "b2b_intel_form_d_preview", "b2b_intel_tenders_preview", "b2b_intel_cws_preview"):
+            self.assertIn(needle, default)
+        self.assertEqual(text({"focus": "  "}), default)
+        self.assertEqual(text({"focus": "bundle"}), default)
+        startups = text({"focus": "startups"})
+        self.assertIn("b2b_intel_form_d_preview", startups)
+        self.assertIn("goal='funded startups icp'", startups)
+        self.assertNotIn("b2b_intel_cws_preview", startups)
+        self.assertIn("goal='gov tenders rfp'", text({"focus": "Tenders"}))
+        self.assertIn("growth_signal='underserved_niche'", text({"focus": "extensions"}))
+        self.assertEqual(text({"focus": "Chrome"}), text({"focus": "extensions"}))
+        for arguments in ({"focus": "weather"}, {"focus": 3}, ["all"]):
+            with self.subTest(arguments=arguments):
+                reply = rpc(server, "prompts/get", {"name": "b2b_intel_brief", "arguments": arguments})
+                self.assertEqual(reply["error"]["code"], -32602)
+
+
+class TestV5Summary(EnvMixin, unittest.TestCase):
+    def test_summary_markdown_v5(self):
+        code, out, _ = run_cli(["summary", "--format", "markdown"], transport=FakeTransport(FILES_V5))
+        self.assertEqual(code, 0)
+        self.assertIn("- Schema: v5", out)
+        self.assertIn("## Classification (v5)", out)
+        self.assertIn("| Form D B2B ICP leads (v5) | `form_d_b2b_icp_leads` | 3 |", out)
+        self.assertIn("| Form D funding tiers | `form_d_funding_tiers` | seed: 2, series_a_b: 1 |", out)
+        self.assertIn("| Tech tenders | `gov_tech_tenders` | 3 |", out)
+        self.assertIn("| future_metric | `future_metric` | 7 |", out)
+        self.assertLess(out.index("form_d_b2b_icp_leads"), out.index("form_d_tech_leads"))
+        self.assertLess(out.index("## Classification"), out.index("## Full daily packs"))
+
+    def test_summary_markdown_without_classification(self):
+        files = dict(FILES, **{"manifest.json": json.dumps(dict(MANIFEST, classification={}))})
+        code, out, _ = run_cli(["summary", "--format", "markdown"], transport=FakeTransport(files))
+        self.assertEqual(code, 0)
+        self.assertNotIn("## Classification", out)
+        code, out, _ = run_cli(["summary", "--format", "markdown"])
+        self.assertIn("| Form D tech leads | `form_d_tech_leads` | 4 |", out)
+
+    def test_summary_json_and_tool_v5(self):
+        code, out, _ = run_cli(["summary"], transport=FakeTransport(FILES_V5))
+        data = json.loads(out)
+        self.assertEqual((data["schema_version"], data["classification"]["form_d_b2b_icp_leads"]), ("v5", 3))
+        desc = m._TOOL_INDEX["b2b_intel_summary"]["description"]
+        self.assertIn("v5", desc)
+        self.assertNotIn("v4", desc)
+        _, payload = tool(m.MCPServer(transport=FakeTransport(FILES_V5)), "b2b_intel_summary")
+        self.assertEqual(payload["classification"]["form_d_b2b_icp_leads"], 3)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ PROG_DESCRIPTION = (
 )
 PROG_EPILOG = (
     "Storefront: https://tuonili.github.io/b2b-intel/  |  Full daily packs & $29 Pro Suite: "
-    "run 'b2b-intel catalog'."
+    "run 'b2b-intel catalog' or 'b2b-intel recommend --goal \"funded startups\"'."
 )
 
 
@@ -109,6 +109,14 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("catalog", parents=[common], help="full daily packs & Pro Suite checkout catalog (llms.txt)")
     p.add_argument("--format", choices=("json", "markdown"), default="json")
 
+    p = sub.add_parser("recommend", parents=[common], help="recommend the best-fit pack for a goal (live llms.txt prices)")
+    p.add_argument("--goal", default="", metavar="TEXT",
+                   help="what you need, e.g. 'funded startups', 'IT tenders', 'chrome niche', 'self-hosted pipeline'")
+    p.add_argument("--max-budget", type=_non_negative_float, default=None, metavar="USD",
+                   help="only packs priced at or below USD")
+    p.add_argument("--self-hosted", action="store_true", help="prefer the self-hosted Pro Suite")
+    p.add_argument("--format", choices=("json", "markdown"), default="json")
+
     sub.add_parser("mcp", parents=[common], help="run the MCP stdio server (logs only to stderr)",
                    description="Start the zero-dependency MCP (JSON-RPC 2.0) server on stdin/stdout.")
     return parser
@@ -162,6 +170,71 @@ def catalog_markdown(catalog: Sequence[Dict[str, Any]], *, with_description: boo
     return "\n".join(lines) + "\n"
 
 
+CLASSIFICATION_LABELS = (
+    ("form_d_b2b_icp_leads", "Form D B2B ICP leads (v5)"),
+    ("form_d_tech_leads", "Form D tech leads"),
+    ("form_d_funding_tiers", "Form D funding tiers"),
+    ("gov_tech_tenders", "Tech tenders"),
+    ("cws_growth_signals", "Chrome Web Store growth signals"),
+)
+
+
+def _metric(value: Any) -> str:
+    if isinstance(value, dict):
+        return ", ".join("{}: {}".format(_md(k), _md(v)) for k, v in value.items()) or "-"
+    if isinstance(value, (list, tuple)):
+        return ", ".join(_md(v) for v in value) or "-"
+    return _md(value)
+
+
+def classification_markdown(classification: Any, schema_version: Any = None) -> List[str]:
+    """Markdown lines for the manifest ``classification`` block (v5 metrics first, unknown keys kept)."""
+    if not isinstance(classification, dict) or not classification:
+        return []
+    lines = ["", "## Classification ({})".format(_md(schema_version or "-")), "",
+             "| Metric | Key | Value |", "| --- | --- | --- |"]
+    known = dict(CLASSIFICATION_LABELS)
+    keys = [k for k, _ in CLASSIFICATION_LABELS if k in classification]
+    keys += [k for k in classification if k not in known]
+    for key in keys:
+        lines.append("| {} | `{}` | {} |".format(_md(known.get(key, key)), _md(key), _metric(classification[key])))
+    return lines
+
+
+def recommendations_markdown(report: Dict[str, Any]) -> str:
+    goal = str(report.get("goal") or "").strip()
+    lines = ["# b2b-intel pack recommendations", "",
+             "- Goal: {}".format(_md(goal) if goal else "_(none: general best fit)_")]
+    if report.get("max_budget_usd") is not None:
+        lines.append("- Max budget: {}".format(_price(report.get("max_budget_usd"))))
+    if report.get("self_hosted"):
+        lines.append("- Self-hosted: yes")
+    if report.get("run_date"):
+        lines.append("- Data run: {} (schema {})".format(_md(report.get("run_date")), _md(report.get("schema_version") or "-")))
+    if report.get("manifest_error"):
+        lines.append("- manifest.json unavailable: {}".format(_md(report.get("manifest_error"))))
+    lines.append("")
+    recs = report.get("recommendations") or []
+    if not recs:
+        lines.append("_No pack in llms.txt matches these constraints._")
+    else:
+        lines += ["| # | Pack | Price | Checkout |", "| --- | --- | --- | --- |"]
+        for r in recs:
+            lines.append("| {} | {} | {} | {} |".format(r.get("rank"), _md(r.get("title")), _price(r.get("price_usd")),
+                                                     _md(r.get("checkout_url"))))
+        for r in recs:
+            lines += ["", "## {}. {}".format(r.get("rank"), _md(r.get("title"))), "", _md(r.get("rationale")), ""]
+            if r.get("record_count") is not None:
+                lines.append("- Records in today's run: {}".format(r.get("record_count")))
+            lines.append("- Full pack unlocks beyond the free 10-row preview:")
+            lines += ["  - {}".format(_md(u)) for u in r.get("v5_unlocks") or []]
+    excluded = report.get("excluded") or []
+    if excluded:
+        lines += ["", "Excluded by budget: " + ", ".join(
+            "{} ({})".format(_md(e.get("title")), _price(e.get("price_usd"))) for e in excluded)]
+    return "\n".join(lines) + "\n"
+
+
 def summary_markdown(summary: Dict[str, Any]) -> str:
     counts = summary.get("counts") or {}
     lines = [
@@ -180,6 +253,7 @@ def summary_markdown(summary: Dict[str, Any]) -> str:
     if isinstance(counts, dict):
         for key, value in counts.items():
             lines.append("| {} | {} |".format(_md(key), _md(value)))
+    lines += classification_markdown(summary.get("classification"), summary.get("schema_version"))
     errors = summary.get("source_errors") or {}
     if errors:
         lines += ["", "## Source errors", ""]
@@ -226,9 +300,16 @@ def cmd_cws(args: argparse.Namespace, transport: Optional[c.Transport]) -> str:
     return format_rows(rows, args.format)
 
 
+def cmd_recommend(args: argparse.Namespace, transport: Optional[c.Transport]) -> str:
+    report = c.fetch_recommendations(args.base_url, goal=args.goal, max_budget_usd=args.max_budget,
+                                     self_hosted=args.self_hosted, **_kw(args, transport))
+    return recommendations_markdown(report) if args.format == "markdown" else to_json(report)
+
+
 COMMANDS: Dict[str, Callable[[argparse.Namespace, Optional[c.Transport]], str]] = {
     "summary": cmd_summary,
     "catalog": cmd_catalog,
+    "recommend": cmd_recommend,
     "form-d": cmd_form_d,
     "tenders": cmd_tenders,
     "cws": cmd_cws,

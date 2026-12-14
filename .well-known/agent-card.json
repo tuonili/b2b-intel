@@ -1,0 +1,85 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "b2b-intel",
+  "description": "Daily B2B intelligence built only from official public records: SEC Form D funded startups, UK/EU/US government tenders and Chrome Web Store market signals (schema v5). Free 10-row previews, machine-readable llms.txt / manifest.json, and a zero-dependency MCP server (b2b-intel-mcp). Full daily packs unlock via keyless Base USDC checkout links published live in llms.txt.",
+  "url": "https://tuonili.github.io/b2b-intel/",
+  "version": "0.2.0",
+  "provider": {
+    "organization": "tuonili",
+    "url": "https://github.com/tuonili/b2b-intel"
+  },
+  "documentationUrl": "https://github.com/tuonili/b2b-intel#readme",
+  "iconUrl": "https://github.com/tuonili.png",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/markdown", "text/csv"],
+  "skills": [
+    {
+      "id": "b2b_intel_summary",
+      "name": "Daily summary",
+      "description": "Run date, schema_version (v5), verified per-source counts, v5 classification (incl. form_d_b2b_icp_leads) and source errors from manifest.json, plus live checkout links from llms.txt.",
+      "tags": ["manifest", "counts", "v5", "classification"],
+      "examples": ["What did today's b2b-intel run collect?"],
+      "outputModes": ["application/json", "text/markdown"]
+    },
+    {
+      "id": "b2b_intel_form_d_preview",
+      "name": "SEC Form D funded startups",
+      "description": "Filterable preview of newly funded US companies from SEC EDGAR Form D filings with is_tech, funding_tier and lead_score.",
+      "tags": ["sec", "form-d", "startups", "funding", "leads", "icp"],
+      "examples": ["Which tech startups raised money in California today?"],
+      "outputModes": ["application/json", "text/csv"]
+    },
+    {
+      "id": "b2b_intel_tenders_preview",
+      "name": "UK/EU/US government tenders",
+      "description": "Filterable preview of active tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov with days_to_deadline and is_tech_tender.",
+      "tags": ["tenders", "rfp", "procurement", "government"],
+      "examples": ["Any UK IT tenders closing within 30 days?"],
+      "outputModes": ["application/json", "text/csv"]
+    },
+    {
+      "id": "b2b_intel_cws_preview",
+      "name": "Chrome Web Store market signals",
+      "description": "Filterable preview of AI & productivity Chrome extensions with users, rating and growth_signal.",
+      "tags": ["chrome", "extensions", "market-signals", "niche"],
+      "examples": ["Show me underserved AI extension niches."],
+      "outputModes": ["application/json", "text/csv"]
+    },
+    {
+      "id": "b2b_intel_catalog",
+      "name": "Pack catalog",
+      "description": "Structured full-pack, bundle and Pro Suite catalog parsed live from llms.txt (title, price_usd, checkout_url).",
+      "tags": ["catalog", "pricing", "usdc", "checkout"],
+      "examples": ["What data packs are for sale and how much are they?"],
+      "outputModes": ["application/json", "text/markdown"]
+    },
+    {
+      "id": "b2b_intel_recommend_pack",
+      "name": "Pack advisor",
+      "description": "Deterministic recommendation of the best-fit pack for a goal, budget and self-hosting preference, with rationale, v5_unlocks and today's record counts.",
+      "tags": ["recommendation", "pricing", "v5"],
+      "examples": ["I sell to newly funded startups and have $20 - which pack?"],
+      "outputModes": ["application/json", "text/markdown"]
+    }
+  ],
+  "supportsAuthenticatedExtendedCard": false,
+  "x-b2b-intel": {
+    "storefront": "https://tuonili.github.io/b2b-intel/",
+    "llms_txt": "https://tuonili.github.io/b2b-intel/llms.txt",
+    "manifest": "https://tuonili.github.io/b2b-intel/manifest.json",
+    "mcp_discovery": "https://tuonili.github.io/b2b-intel/.well-known/mcp.json",
+    "schema_version": "v5",
+    "license": "MIT",
+    "mcp": {
+      "transport": "stdio",
+      "install": "uvx --from git+https://github.com/tuonili/b2b-intel.git b2b-intel mcp",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/tuonili/b2b-intel.git", "b2b-intel", "mcp"]
+    }
+  }
+}

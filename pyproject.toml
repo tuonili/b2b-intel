@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "b2b-intel-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Zero-dependency CLI & MCP server for daily SEC Form D funded startups, UK/EU/US gov tenders and Chrome Web Store signals"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -35,3 +35,6 @@ b2b-intel-mcp = "b2b_intel_mcp.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

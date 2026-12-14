@@ -30,7 +30,9 @@ INSTRUCTIONS = (
     "b2b-intel exposes today's public previews (top-10 rows) of three daily public-records datasets: "
     "SEC Form D funded startups, UK/EU/US government tenders and Chrome Web Store market signals. "
     "Every tool result includes live Base USDC checkout links (parsed from llms.txt) for the full daily "
-    "packs and the $29 self-hosted Pro Automation Suite. Storefront: " + c.DEFAULT_BASE_URL
+    "packs and the $29 self-hosted Pro Automation Suite. Data uses schema v5 (see the b2b-intel://schema "
+    "resource); b2b_intel_recommend_pack picks the best-fit pack for a goal and budget. Storefront: "
+    + c.DEFAULT_BASE_URL
 )
 
 
@@ -65,8 +67,9 @@ def _schema(props: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
 TOOLS: List[Dict[str, Any]] = [
     {
         "name": "b2b_intel_summary",
-        "description": "Today's b2b-intel manifest (run date, verified per-source counts, v4 classification, "
-                       "source errors) plus live checkout links for the full daily packs and Pro Suite.",
+        "description": "Today's b2b-intel manifest (run date, schema_version, verified per-source counts, v5 "
+                       "classification incl. form_d_b2b_icp_leads, source errors) plus live checkout links for "
+                       "the full daily packs and Pro Suite.",
         "inputSchema": _schema({}),
     },
     {
@@ -114,15 +117,34 @@ TOOLS: List[Dict[str, Any]] = [
                        "live from llms.txt, plus the raw llms.txt.",
         "inputSchema": _schema({}),
     },
+    {
+        "name": "b2b_intel_recommend_pack",
+        "description": "Recommend the best-fit b2b-intel pack(s) for a goal and budget (deterministic keyword "
+                       "matching over the live llms.txt catalog). Returns ranked packs with title, price_usd, live "
+                       "Base USDC checkout_url, rationale, v5_unlocks (what the full pack adds beyond the 10-row "
+                       "preview) and today's manifest record count.",
+        "inputSchema": _schema({
+            "goal": {"type": "string", "description": "What the buyer needs, e.g. 'funded startups', 'IT tenders', "
+                                                       "'chrome niche', 'everything', 'self-hosted pipeline'."},
+            "max_budget_usd": {"type": "number", "minimum": 0, "description": "Only packs priced at or below this."},
+            "self_hosted": {"type": "boolean", "description": "Prefer the self-hosted Pro Suite."},
+        }),
+    },
 ]
 _TOOL_INDEX = {tool["name"]: tool for tool in TOOLS}
+
+SCHEMA_URI = "b2b-intel://schema"
 
 RESOURCES: List[Dict[str, Any]] = [
     {"uri": "b2b-intel://manifest", "name": "manifest.json", "mimeType": "application/json",
      "description": "Today's run manifest: verified counts, classification, source errors, pack zip paths."},
     {"uri": "b2b-intel://llms", "name": "llms.txt", "mimeType": "text/markdown",
      "description": "Machine-readable storefront catalog with live checkout links."},
+    {"uri": SCHEMA_URI, "name": "schema.md", "mimeType": "text/markdown",
+     "description": "v5 schemas of form_d_funded_leads, gov_tenders_digest and cws_market_signals: preview vs. "
+                    "full-pack fields (executives / primary_executive are full pack only)."},
 ]
+RESOURCE_URIS = tuple(r["uri"] for r in RESOURCES)
 
 PROMPTS: List[Dict[str, Any]] = [
     {
@@ -145,8 +167,36 @@ PROMPTS: List[Dict[str, Any]] = [
         "description": "Spot underserved Chrome extension niches from today's Web Store signals.",
         "arguments": [],
     },
+    {
+        "name": "b2b_intel_brief",
+        "description": "Daily b2b-intel brief: summary + matching previews + the best-fit Base USDC pack.",
+        "arguments": [
+            {"name": "focus", "description": "startups, tenders, extensions or all (default all).", "required": False},
+        ],
+    },
 ]
 _PROMPT_INDEX = {p["name"]: p for p in PROMPTS}
+
+BRIEF_FOCUS: Dict[str, Dict[str, str]] = {
+    "startups": {"label": "newly funded startups (SEC Form D)", "goal": "funded startups icp",
+                 "calls": "b2b_intel_form_d_preview with tech_only=true (and again with min_score=60 if fewer "
+                          "than 3 rows match)"},
+    "tenders": {"label": "government tenders / RFPs", "goal": "gov tenders rfp",
+                "calls": "b2b_intel_tenders_preview with tech_only=true (and again without tech_only if nothing "
+                         "matches)"},
+    "extensions": {"label": "Chrome Web Store extension niches", "goal": "chrome extension niche",
+                   "calls": "b2b_intel_cws_preview with growth_signal='underserved_niche', then with "
+                            "growth_signal='emerging'"},
+    "all": {"label": "all three datasets", "goal": "all",
+            "calls": "b2b_intel_form_d_preview (tech_only=true), b2b_intel_tenders_preview (tech_only=true) and "
+                     "b2b_intel_cws_preview (limit=5)"},
+}
+_FOCUS_ALIASES = {
+    "startup": "startups", "form d": "startups", "form_d": "startups", "formd": "startups", "funded": "startups",
+    "tender": "tenders", "rfp": "tenders", "gov": "tenders", "gov_tenders": "tenders", "procurement": "tenders",
+    "extension": "extensions", "chrome": "extensions", "cws": "extensions",
+    "bundle": "all", "everything": "all",
+}
 
 
 # ----------------------------------------------------------------------------- argument checks
@@ -333,6 +383,10 @@ class MCPServer:
             base, kw = self._fetch_kw(args)
             raw = c.fetch_llms_txt(base, **kw)
             return {"source": base + c.LLMS_FILE, "packs": c.parse_checkout_catalog(raw), "llms_txt": raw}
+        if name == "b2b_intel_recommend_pack":
+            base, kw = self._fetch_kw(args)
+            return c.fetch_recommendations(base, goal=args.get("goal") or "", max_budget_usd=args.get("max_budget_usd"),
+                                           self_hosted=bool(args.get("self_hosted")), **kw)
         limit = args.get("limit", 10)
         if name == "b2b_intel_form_d_preview":
             f = {k: args.get(k) for k in ("min_score", "tech_only", "funding_tier", "state", "query")}
@@ -370,8 +424,10 @@ class MCPServer:
         uri = params.get("uri")
         if not isinstance(uri, str):
             raise JsonRpcError(INVALID_PARAMS, "resources/read requires a string 'uri'")
-        if uri not in ("b2b-intel://manifest", "b2b-intel://llms"):
+        if uri not in RESOURCE_URIS:
             raise JsonRpcError(INVALID_PARAMS, "Unknown resource: {}".format(uri))
+        if uri == SCHEMA_URI:  # static, offline documentation
+            return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": c.schema_markdown()}]}
         base, kw = self._fetch_kw({})
         try:
             if uri == "b2b-intel://manifest":
@@ -401,7 +457,31 @@ class MCPServer:
                 "messages": [{"role": "user", "content": {"type": "text", "text": _prompt_text(name, args)}}]}
 
 
+def _brief_text(focus_arg: Optional[str]) -> str:
+    raw = (focus_arg or "all").strip().casefold()
+    focus = _FOCUS_ALIASES.get(raw, raw)
+    if focus not in BRIEF_FOCUS:
+        raise JsonRpcError(INVALID_PARAMS, "focus must be one of: {}".format(", ".join(BRIEF_FOCUS)))
+    spec = BRIEF_FOCUS[focus]
+    return (
+        "Prepare a concise b2b-intel daily brief focused on {label}.\n"
+        "1. Call the b2b_intel_summary tool: report the run date, schema_version (v5), verified record counts, the "
+        "v5 classification metrics (e.g. form_d_b2b_icp_leads, gov_tech_tenders, cws_growth_signals) and any "
+        "source_errors (a count of 0 means the source failed; never invent records).\n"
+        "2. Call {calls}. Highlight the 3-5 most actionable preview rows with one line each on why they matter.\n"
+        "3. Read the b2b-intel://schema resource and explain briefly which v5 fields are only in the full pack "
+        "(e.g. executives / primary_executive, is_b2b_icp, funding_completion_pct, opportunity_score, deduplicated "
+        "tenders) versus the free 10-row preview.\n"
+        "4. Call the b2b_intel_recommend_pack tool with goal={goal!r} and recommend the single best-matching Base "
+        "USDC pack: title, price, the checkout_url exactly as returned (never invent or reuse old links) and its "
+        "v5_unlocks. Mention the All-in-One Bundle or the self-hosted Pro Suite as alternatives when relevant.\n"
+        "Only use facts returned by the tools."
+    ).format(label=spec["label"], calls=spec["calls"], goal=spec["goal"])
+
+
 def _prompt_text(name: str, args: Dict[str, str]) -> str:
+    if name == "b2b_intel_brief":
+        return _brief_text(args.get("focus"))
     if name == "daily_funded_prospects":
         score = args.get("min_score", "60")
         if not re.fullmatch(r"\d{1,3}", score) or int(score) > 100:

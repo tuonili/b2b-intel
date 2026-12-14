@@ -1,0 +1,55 @@
+{
+  "name": "io.github.tuonili/b2b-intel",
+  "title": "b2b-intel-mcp",
+  "description": "Daily SEC Form D funded startups, UK/EU/US gov tenders & Chrome Web Store signals (MCP + CLI)",
+  "version": "0.2.0",
+  "websiteUrl": "https://tuonili.github.io/b2b-intel/",
+  "repository": {
+    "url": "https://github.com/tuonili/b2b-intel",
+    "source": "github"
+  },
+  "license": "MIT",
+  "protocolVersion": "2024-11-05",
+  "transports": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/tuonili/b2b-intel.git", "b2b-intel", "mcp"]
+    },
+    {
+      "type": "stdio",
+      "runner": "pipx",
+      "command": "pipx",
+      "args": ["run", "--spec", "git+https://github.com/tuonili/b2b-intel.git", "b2b-intel", "mcp"]
+    }
+  ],
+  "mcpServers": {
+    "b2b-intel": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/tuonili/b2b-intel.git", "b2b-intel", "mcp"]
+    }
+  },
+  "capabilities": {
+    "tools": [
+      "b2b_intel_summary",
+      "b2b_intel_form_d_preview",
+      "b2b_intel_tenders_preview",
+      "b2b_intel_cws_preview",
+      "b2b_intel_catalog",
+      "b2b_intel_recommend_pack"
+    ],
+    "resources": ["b2b-intel://manifest", "b2b-intel://llms", "b2b-intel://schema"],
+    "prompts": ["daily_funded_prospects", "gov_it_rfp_triage", "chrome_niche_opportunity", "b2b_intel_brief"]
+  },
+  "environmentVariables": [
+    {"name": "B2B_INTEL_BASE_URL", "description": "Override the storefront base URL", "isRequired": false},
+    {"name": "B2B_INTEL_ALLOW_PRIVATE_NETWORK", "description": "Set to 1 to allow private/loopback base URLs", "isRequired": false}
+  ],
+  "discovery": {
+    "llms_txt": "https://tuonili.github.io/b2b-intel/llms.txt",
+    "manifest": "https://tuonili.github.io/b2b-intel/manifest.json",
+    "agent_card": "https://tuonili.github.io/b2b-intel/.well-known/agent-card.json",
+    "server_json": "https://github.com/tuonili/b2b-intel/blob/main/server.json"
+  }
+}

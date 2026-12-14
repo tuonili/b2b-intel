@@ -58,7 +58,9 @@ def main():
     print("resources/list -> {}".format(", ".join(
         "{} ({})".format(r["uri"], r["mimeType"]) for r in replies[4]["resources"])))
     print("ping           -> {}".format(json.dumps(replies[5])))
-    assert len(replies[2]["tools"]) == 5 and len(replies[3]["prompts"]) == 3 and len(replies[4]["resources"]) == 2
+    assert len(replies[2]["tools"]) == 6, len(replies[2]["tools"])
+    assert len(replies[3]["prompts"]) == 4, len(replies[3]["prompts"])
+    assert len(replies[4]["resources"]) == 3, len(replies[4]["resources"])
     print("OK: {} responses, stdout clean JSON-RPC".format(len(replies)))
     return 0
 
