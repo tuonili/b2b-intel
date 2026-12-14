@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Offline unit tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+
+      - name: Validate server.json and glama.json
+        run: |
+          python -m json.tool server.json > /dev/null
+          python -m json.tool glama.json > /dev/null
+
+      - name: Install package (no dependencies)
+        run: python -m pip install --no-deps .
+
+      - name: CLI smoke tests
+        run: |
+          b2b-intel --version
+          b2b-intel --help
+          b2b-intel mcp --help
+          b2b-intel-mcp --help
+
+      - name: Offline MCP stdio smoke test
+        run: python scripts/mcp_smoke.py

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "b2b-intel-mcp"
+version = "0.1.0"
+description = "Zero-dependency CLI & MCP server for daily SEC Form D funded startups, UK/EU/US gov tenders and Chrome Web Store signals"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "tuonili" }]
+keywords = ["mcp", "model-context-protocol", "sec", "form-d", "tenders", "procurement", "chrome-web-store", "b2b", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://tuonili.github.io/b2b-intel/"
+Repository = "https://github.com/tuonili/b2b-intel"
+
+[project.scripts]
+b2b-intel = "b2b_intel_mcp.cli:main"
+b2b-intel-mcp = "b2b_intel_mcp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
