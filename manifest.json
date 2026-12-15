@@ -1,27 +1,29 @@
 {
   "run_date": "2026-12-15",
-  "generated_at_utc": "2026-12-14T17:22:46.093915+00:00",
+  "generated_at_utc": "2026-12-15T08:01:43.624310+00:00",
   "counts": {
-    "form_d_leads": 40,
-    "gov_tenders": 108,
-    "cws_signals": 19
+    "form_d_leads": 80,
+    "gov_tenders": 133,
+    "cws_signals": 39
   },
-  "schema_version": "v5",
+  "schema_version": "v6",
   "classification": {
-    "form_d_tech_leads": 2,
+    "form_d_tech_leads": 1,
     "form_d_funding_tiers": {
-      "seed": 17,
-      "series_a_b": 7,
-      "undisclosed": 16
+      "growth": 1,
+      "seed": 35,
+      "series_a_b": 12,
+      "undisclosed": 32
     },
-    "gov_tech_tenders": 16,
+    "gov_tech_tenders": 10,
     "cws_growth_signals": {
-      "emerging": 2,
-      "high_velocity": 3,
-      "standard": 11,
-      "underserved_niche": 3
+      "emerging": 5,
+      "high_velocity": 4,
+      "standard": 25,
+      "underserved_niche": 5
     },
-    "form_d_b2b_icp_leads": 1
+    "form_d_b2b_icp_leads": 1,
+    "form_d_operating_leads": 11
   },
   "source_errors": {},
   "zips": {

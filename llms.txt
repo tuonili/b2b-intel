@@ -2,20 +2,20 @@
 
 > Daily, compliance-clean B2B intelligence datasets built only from official public records: SEC EDGAR Form D filings (newly funded US companies), public government procurement tenders (UK Contracts Finder, UK Find a Tender, EU TED, US SAM.gov) and Chrome Web Store public listings. Sold as CSV + JSON packs with keyless Base USDC checkout (Shieldz) and instant archive unlock. Storefront: https://tuonili.github.io/b2b-intel/
 
-Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` carries verified per-source counts and a per-source error log: a count of 0 means the source failed or returned nothing — records are never fabricated or backfilled. Since v4 every record is scored and classified deterministically (rule-based, no ML or third-party services): Form D leads get `is_tech`, `funding_tier` and a 0–100 `lead_score`; tenders get `is_tech_tender` and `days_to_deadline`; Chrome Web Store listings get `growth_signal`. Schema v5 adds cross-portal tender deduplication (`dedupe_gov_tenders`), a higher-precision `is_tech_tender`, Form D buyer-value fields (`sec_cik_url`, `primary_executive`, `executive_count`, `funding_completion_pct`, `is_b2b_icp`) and a Chrome Web Store `opportunity_score`; all v4 files and preview columns are unchanged.
+Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` carries verified per-source counts and a per-source error log: a count of 0 means the source failed or returned nothing — records are never fabricated or backfilled. Since v4 every record is scored and classified deterministically (rule-based, no ML or third-party services): Form D leads get `is_tech`, `funding_tier` and a 0–100 `lead_score`; tenders get `is_tech_tender` and `days_to_deadline`; Chrome Web Store listings get `growth_signal`. Schema v5 adds cross-portal tender deduplication (`dedupe_gov_tenders`), a higher-precision `is_tech_tender`, Form D buyer-value fields (`sec_cik_url`, `primary_executive`, `executive_count`, `funding_completion_pct`, `is_b2b_icp`) and a Chrome Web Store `opportunity_score`; all v4 files and preview columns are unchanged. Schema v6 scans up to 80 Form D filings per run, flags operating companies (`is_operating_company`; pooled investment funds, SPVs and feeders are never `is_tech` and only backfill the free preview), adds official SEC EDGAR submissions metadata (`sec_website`, `sic_code`, `sic_description`, `state_of_inc`) for the top operating leads, and widens SAM.gov (50 notices per call) and Chrome Web Store (4 queries) coverage; v5 files, preview columns and manifest keys are unchanged.
 
 ## Data packs (Base USDC checkout)
 
-- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/LnLtsT8KdW8NUIGfb0TU): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL, v4 lead score and v5 B2B ICP / funding-completion fields. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
-- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/seNSLbuoVzWf32BgzB8M): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; cross-portal duplicates merged (v5); sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
-- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/hu4b9FAyqh_80nbzZ19G): Chrome Web Store AI & productivity listings with users, rating, rating count, category, store URL, v4 growth signal and v5 opportunity score. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
-- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/uicdAa5T1wvPAzuoX-QU): every CSV/JSON file above plus previews, brief and manifest in one zip.
+- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/liJ8YWy7ZFx3KKug9Qds): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL, v4 lead score, v5 B2B ICP / funding-completion fields and v6 operating-company flag plus SEC website / SIC enrichment. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
+- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/pwczEO-_Od4r8aURf-hq): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; cross-portal duplicates merged (v5); sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
+- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/CBBQeh4ipC4JJpios3XA): Chrome Web Store AI agent, productivity, automation & developer-tools listings with users, rating, rating count, category, store URL, v4 growth signal and v5 opportunity score. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
+- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/iIHIjmQ3jNqiIsPXvt7u): every CSV/JSON file above plus previews, brief and manifest in one zip.
 - [Pro B2B Enrichment & Multi-Source Automation Suite (self-hosted Python) — $29 USDC](https://shieldz.cash/unlock/rOb0ryXNbyiJ4EIk_SEX): full `b2b-intel` pipeline source plus 8 pure-Python scrapers (ATS career jobs, SEC EDGAR, SAM.gov, EU/UK tenders, Chrome Web Store, currency rates, parallel bulk downloader) with offline tests.
 
 ## Free previews & machine-readable files
 
-- [manifest.json](https://tuonili.github.io/b2b-intel/manifest.json): run date, verified counts, per-source errors, `schema_version` ("v5"), `classification` summary (incl. v5 `form_d_b2b_icp_leads`) and pack zip paths.
-- [sample_form_d_preview.csv](https://tuonili.github.io/b2b-intel/sample_form_d_preview.csv): top-10 Form D leads by `lead_score` — `company_name`, `industry_group`, `city`, `state`, `phone`, `total_offering_amount`, `total_amount_sold`, `sec_filing_url`, `is_tech`, `funding_tier`, `lead_score`. Executive names are never included in previews.
+- [manifest.json](https://tuonili.github.io/b2b-intel/manifest.json): run date, verified counts, per-source errors, `schema_version` ("v6"), `classification` summary (incl. v5 `form_d_b2b_icp_leads` and v6 `form_d_operating_leads`) and pack zip paths.
+- [sample_form_d_preview.csv](https://tuonili.github.io/b2b-intel/sample_form_d_preview.csv): top-10 Form D leads, operating companies first (pooled funds only backfill, v6), by `lead_score` — `company_name`, `industry_group`, `city`, `state`, `phone`, `total_offering_amount`, `total_amount_sold`, `sec_filing_url`, `is_tech`, `funding_tier`, `lead_score`. Executive names are never included in previews.
 - [sample_gov_tenders_preview.csv](https://tuonili.github.io/b2b-intel/sample_gov_tenders_preview.csv): top-10 tenders — `source`, `title`, `buyer`, `value_amount`, `currency`, `deadline`, `days_to_deadline`, `is_tech_tender`.
 - [sample_cws_preview.csv](https://tuonili.github.io/b2b-intel/sample_cws_preview.csv): top-10 extension signals — `name`, `category`, `users`, `rating`, `query_matched`, `store_url`, `growth_signal`.
 - [Storefront](https://tuonili.github.io/b2b-intel/index.html): pack descriptions, live Form D sample table and checkout buttons.
@@ -38,7 +38,7 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `investor_count` (integer): investors already invested.
 - `executives` (list of strings; "; "-joined in CSV): related persons named in the filing (full pack only).
 - `sec_filing_url` (string): public EDGAR filing index URL.
-- `is_tech` (boolean, v4): `industry_group` or `company_name` matches technology/software/AI/SaaS/biotech/fintech/semiconductor/cloud/cybersecurity/data/robotics/health-tech keywords (case-insensitive).
+- `is_tech` (boolean, v4): `industry_group` or `company_name` matches technology/software/AI/SaaS/biotech/fintech/semiconductor/cloud/cybersecurity/data/robotics/health-tech keywords (case-insensitive); since v6 always false when `industry_group` contains "pooled investment".
 - `funding_tier` (string, v4): `growth` (sold ≥ $25M), `series_a_b` (≥ $2M), `seed` (> $0), `undisclosed` (0 or missing).
 - `lead_score` (integer 0–100, v4): +35 `is_tech`; +25 sold ≥ $5M, else +15 ≥ $1M, else +5 > $0; +15 phone present; +10 city and state present; +15 `investor_count` ≥ 1 or `total_remaining` > 0; capped at 100.
 - `sec_cik_url` (string, v5): public EDGAR company page `https://www.sec.gov/edgar/browse/?CIK=<cik>`; empty without a CIK.
@@ -46,7 +46,12 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `executive_count` (integer, v5): number of related persons in the filing.
 - `funding_completion_pct` (number 0–100, v5): `total_amount_sold / total_offering_amount × 100`, capped at 100, 1 decimal; 0.0 when no offering amount.
 - `is_b2b_icp` (boolean, v5): `is_tech` and `total_amount_sold` > 0 and not a pooled investment vehicle (`industry_group` / `entity_type`).
-- Sort order: `lead_score` desc, then `total_amount_sold` desc.
+- `is_operating_company` (boolean, v6): false for pooled investment vehicles — `industry_group` / `entity_type` containing pooled investment, hedge fund, private equity, venture capital, investment fund or real estate, or a fund-like `company_name` (fund, master series, feeder, SPV, opportunities LP, capital partners, ventures LP) unless the industry group is an operating tech/software/biotech/manufacturing/commercial group.
+- `sec_website` (string, v6): company website from the official SEC EDGAR submissions API (`website`, else `investorWebsite`; `https://` added when missing); empty when not available.
+- `sic_code` (string, v6), `sic_description` (string, v6): SEC Standard Industrial Classification from the submissions API; empty when not available.
+- `state_of_inc` (string, v6): state of incorporation from the submissions API; empty when not available.
+- SEC submissions enrichment (v6) covers the top 25 operating leads with a CIK; a failed lookup leaves the fields empty (never guessed).
+- Sort order: `lead_score` desc, then `total_amount_sold` desc (the free preview lists operating companies first).
 
 ## Schema: Government procurement tenders (`gov_tenders_digest`)
 
@@ -77,4 +82,4 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 
 ## Optional
 
-- [web-intel-cli](https://github.com/tuonili/web-intel-cli): free, MIT-licensed zero-dependency Python CLI for tech stack, RDAP/WHOIS, DNS, sitemap and RSS intelligence.
+- [web-intel-cli](https://github.com/tuonili/web-intel-cli): free, MIT-licensed zero-dependency Python CLI for tech stack, RDAP/WHOIS, DNS, sitemap and RSS intelligence. Enrich any lead's `sec_website` instantly with `uvx --from git+https://github.com/tuonili/web-intel-cli.git web-intel audit <domain> --discover` (domain, tech stack and AI-readiness).
