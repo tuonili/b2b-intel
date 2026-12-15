@@ -1,5 +1,7 @@
 # b2b-intel — Daily Funded Startups, Gov Tenders & Chrome Web Store Signals (MCP + CLI)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tuonili-b2b-intel-d2e15a18/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tuonili-b2b-intel-d2e15a18)
+
 [![CI](https://github.com/tuonili/b2b-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/tuonili/b2b-intel/actions/workflows/ci.yml)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
