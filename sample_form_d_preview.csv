@@ -1,11 +1,11 @@
 company_name,industry_group,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url,is_tech,funding_tier,lead_score
-"Veriti Intelligence, Inc",Other Technology,JACKSON,MI,574-584-5034,1500000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2169895/000216989526000001/0002169895-26-000001-index.htm,True,seed,80
-"Archimedes Vascular, Inc.",Other Health Care,IRVINE,CA,205-542-7292,16599993.0,9399995.0,https://www.sec.gov/Archives/edgar/data/2169698/000216969826000001/0002169698-26-000001-index.htm,False,series_a_b,65
-Cypressbrook CAC Partners 2 LP,Residential,SPRING,TX,281-364-1777,8977500.0,8977500.0,https://www.sec.gov/Archives/edgar/data/2169996/000216999626000001/0002169996-26-000001-index.htm,False,series_a_b,65
-"WALNUT CREEK BUNGALOWS, LLC",Residential,CORONA,CA,9513542121,7300000.0,7300000.0,https://www.sec.gov/Archives/edgar/data/2169941/000216994126000001/0002169941-26-000001-index.htm,False,series_a_b,65
-Stout Park LLC,Restaurants,NEW YORK,NY,2124046150,2000000.0,500000.0,https://www.sec.gov/Archives/edgar/data/2170166/000217016626000001/0002170166-26-000001-index.htm,False,seed,45
-Forgepoint Capital LLP,Other Banking and Financial Services,DELAWARE,OH,4195606046,10000000.0,400000.0,https://www.sec.gov/Archives/edgar/data/2169182/000216918226000001/0002169182-26-000001-index.htm,False,seed,45
-ServeUS Holdings LLC,Other,COS COB,CT,914-671-5120,325000.0,325000.0,https://www.sec.gov/Archives/edgar/data/2169890/000216989026000001/0002169890-26-000001-index.htm,False,seed,45
-NeuroVance Deep TMS LLC,Business Services,SAN DIEGO,CA,858-413-4568,300000.0,150000.0,https://www.sec.gov/Archives/edgar/data/2169589/000216958926000001/0002169589-26-000001-index.htm,False,seed,45
-3D-P3 LLC,Other,LITCHFIELD,MN,320-905-3306,10000000.0,31800.0,https://www.sec.gov/Archives/edgar/data/2169572/000216957226000001/0002169572-26-000001-index.htm,False,seed,45
-Nevermore UK Production Ltd Liability Co,Other,NEW YORK,NY,646-265-4946,760000.0,0.0,https://www.sec.gov/Archives/edgar/data/2169986/000216998626000001/0002169986-26-000001-index.htm,False,undisclosed,40
+"OpenMotion AI, Inc",Other Health Care,DRIPPING SPRINGS,TX,(888) 787-4690,0.0,1087500.0,https://www.sec.gov/Archives/edgar/data/2170397/000217039726000001/0002170397-26-000001-index.htm,True,seed,90
+Ability.AI Inc.,Other,NEWARK,DE,(929) 237-1166,500000.0,500000.0,https://www.sec.gov/Archives/edgar/data/2170043/000217004326000001/0002170043-26-000001-index.htm,True,seed,80
+"Quagga Health, Inc.",Biotechnology,NASHVILLE,TN,857-928-8828,1500000.0,425000.0,https://www.sec.gov/Archives/edgar/data/2169466/000216946626000001/0002169466-26-000001-index.htm,True,seed,80
+SafeLife Inc.,Other Technology,MINNEAPOLIS,MN,6122347847,250000.0,130000.0,https://www.sec.gov/Archives/edgar/data/2170404/000217040426000001/0002170404-26-000001-index.htm,True,seed,80
+Decato Inc.,Other Technology,YEREVAN,1B,1 628 283 6849,50000.0,50000.0,https://www.sec.gov/Archives/edgar/data/2169867/000216986726000001/0002169867-26-000001-index.htm,True,seed,80
+Batch Buddy Inc.,Other Technology,Manor,TX,9498812312,25000.0,25000.0,https://www.sec.gov/Archives/edgar/data/2170334/000217033426000001/0002170334-26-000001-index.htm,True,seed,80
+"Wild Fig, Inc.",Other Technology,SEATTLE,WA,2065136264,100000.0,15000.0,https://www.sec.gov/Archives/edgar/data/2168928/000216892826000001/0002168928-26-000001-index.htm,True,seed,80
+"HZ Springbrook Sponsor, LLC",Residential,SAN FRANCISCO,CA,415-561-6800,34421059.0,34421059.0,https://www.sec.gov/Archives/edgar/data/2168170/000216817026000001/0002168170-26-000001-index.htm,False,growth,65
+"Arrive Accounting, Inc.",Business Services,Parkland,FL,6318042719,0.0,8779000.0,https://www.sec.gov/Archives/edgar/data/2167472/000216747226000002/0002167472-26-000002-index.htm,False,series_a_b,65
+"Kensington-Xtollo Holdings, LLC",Investing,Austin,TX,(877) 891-1206,15000000.0,7500000.0,https://www.sec.gov/Archives/edgar/data/2168223/000216822326000001/0002168223-26-000001-index.htm,False,series_a_b,65

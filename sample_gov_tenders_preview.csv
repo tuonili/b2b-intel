@@ -1,11 +1,11 @@
 source,title,buyer,value_amount,currency,deadline,days_to_deadline,is_tech_tender
-UK_FIND_A_TENDER,IPDR - Turbostar - Onboard ETCS Fleet Fitment Framework,NETWORK RAIL INFRASTRUCTURE LIMITED,165772356.0,GBP,,,False
-UK_CONTRACTS_FINDER,Healthy Homes Dorset 2027,Dorset Council,16000000.0,GBP,2027-01-14T14:00:00Z,30,False
-UK_CONTRACTS_FINDER,Supply of Medical Supplies and Equipment,UNITE PROCUREMENT UK LIMITED,5000000.0,GBP,2027-01-04T16:00:00Z,20,False
-UK_FIND_A_TENDER,"Planning Framework - Advice, Training, and Specialist Planning Input",NATURAL ENGLAND,4500000.0,GBP,2027-03-03T12:00:00Z,78,False
-UK_CONTRACTS_FINDER,CA18790 - The Challenge Academy Trust - Building Cleaning Services,The Challenge Academy Trust,4200000.0,GBP,2027-01-15T10:00:00Z,31,False
-UK_CONTRACTS_FINDER,Specialised Military Containers,UNITE PROCUREMENT UK LIMITED,2500000.0,GBP,2027-01-11T16:00:00Z,27,False
-UK_CONTRACTS_FINDER,CA18547 - Shooters Hill Sixth Form College - Tender for Football Academy,Shooters Hill Sixth Form College,1000000.0,GBP,2027-01-22T17:00:00Z,38,False
-UK_CONTRACTS_FINDER,CA18692 - Co-op Academies Trust - Cleaning tender for 4 schools,The Co-operative Academy of Manchester,900000.0,GBP,2027-01-25T12:00:00Z,41,False
-UK_CONTRACTS_FINDER,CA18812 - Customer Relationship Management Platform (CRM),Bedford College,800000.0,GBP,2027-01-11T12:00:00Z,27,True
-UK_CONTRACTS_FINDER,"SUPPLY CHAIN NOTICE - WC1857736 - MSY500 - Watsons Mole Refurbishment and Extension of Slipway, Dhekelia, CYPRUS",Ministry of Defence,600000.0,GBP,2026-12-23T23:59:00Z,8,False
+UK_CONTRACTS_FINDER,Healthy Homes Dorset 2027,Dorset Council,16000000.0,GBP,2027-01-14T14:00:00Z,29,False
+UK_CONTRACTS_FINDER,CA18836 - The Northern Film and TV Studios - Construction of a New Soundstage Facility,The Northern School of Art,11000000.0,GBP,2027-01-22T12:00:00Z,37,False
+UK_FIND_A_TENDER,The Northern Film and TV Studios - Construction of a New Soundstage Facility,The Northern School of Art,11000000.0,GBP,2027-01-22T12:00:00Z,37,False
+UK_CONTRACTS_FINDER,Supply of Medical Supplies and Equipment,UNITE PROCUREMENT UK LIMITED,5000000.0,GBP,2027-01-04T16:00:00Z,19,False
+UK_FIND_A_TENDER,#REQ-7612 Robin Hood Chase New Build Social Housing Development,Nottingham City Council,4880000.0,GBP,2027-02-08T12:00:00Z,54,False
+UK_FIND_A_TENDER,Manned Aircraft Mounted Lidar and Camera Instrumentation Retender,ENVIRONMENT AGENCY,3727048.04,GBP,2027-01-18T10:00:00Z,33,True
+UK_CONTRACTS_FINDER,CA18829 - Catering tender for Hamwic Education Trust,Hamwic Education Trust,3300000.0,GBP,2027-01-22T12:00:00Z,37,False
+UK_CONTRACTS_FINDER,Transport Vehicle lease,Leeds Teaching Hospitals NHS Trust,3200000.0,GBP,2027-01-15T12:00:00Z,30,False
+UK_CONTRACTS_FINDER,Specialised Military Containers,UNITE PROCUREMENT UK LIMITED,2500000.0,GBP,2027-01-11T16:00:00Z,26,False
+UK_CONTRACTS_FINDER,TD2400 - Provision of Commercial Advisory Services,Derby City Council,2250000.0,GBP,2027-01-25T12:00:00Z,40,False

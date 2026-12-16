@@ -27,7 +27,8 @@ PROG_DESCRIPTION = (
 )
 PROG_EPILOG = (
     "Storefront: https://tuonili.github.io/b2b-intel/  |  Full daily packs & $29 Pro Suite: "
-    "run 'b2b-intel catalog' or 'b2b-intel recommend --goal \"funded startups\"'."
+    "run 'b2b-intel catalog' or 'b2b-intel recommend --goal \"funded startups\"'. "
+    "Data schema (offline): 'b2b-intel schema'."
 )
 
 
@@ -82,6 +83,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("form-d", parents=[common], help="SEC Form D funded-startup preview rows")
     p.add_argument("--min-score", type=_non_negative_int, default=0, metavar="INT", help="minimum lead_score (0-100)")
     p.add_argument("--tech-only", action="store_true", help="only is_tech leads")
+    p.add_argument("--operating-only", action="store_true",
+                   help="only operating companies: drop pooled investment funds, SPVs and feeders (v6)")
     p.add_argument("--tier", default=None, metavar="STR", help="funding tier (seed, series_a_b, growth, undisclosed)")
     p.add_argument("--state", default=None, metavar="STR", help="US state / region code, e.g. CA")
     p.add_argument("--query", default=None, metavar="STR", help="case-insensitive text search")
@@ -116,6 +119,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help="only packs priced at or below USD")
     p.add_argument("--self-hosted", action="store_true", help="prefer the self-hosted Pro Suite")
     p.add_argument("--format", choices=("json", "markdown"), default="json")
+
+    p = sub.add_parser("schema", parents=[common], help="offline v6 data schema of all 3 datasets (no fetch)",
+                       description="Print the b2b-intel data schema ({}): every field, since-version and preview "
+                                   "vs. full-pack availability. Works offline.".format(c.SCHEMA_VERSION))
+    p.add_argument("--format", choices=("markdown", "json"), default="markdown")
 
     sub.add_parser("mcp", parents=[common], help="run the MCP stdio server (logs only to stderr)",
                    description="Start the zero-dependency MCP (JSON-RPC 2.0) server on stdin/stdout.")
@@ -171,6 +179,7 @@ def catalog_markdown(catalog: Sequence[Dict[str, Any]], *, with_description: boo
 
 
 CLASSIFICATION_LABELS = (
+    ("form_d_operating_leads", "Form D operating companies (v6)"),
     ("form_d_b2b_icp_leads", "Form D B2B ICP leads (v5)"),
     ("form_d_tech_leads", "Form D tech leads"),
     ("form_d_funding_tiers", "Form D funding tiers"),
@@ -188,7 +197,7 @@ def _metric(value: Any) -> str:
 
 
 def classification_markdown(classification: Any, schema_version: Any = None) -> List[str]:
-    """Markdown lines for the manifest ``classification`` block (v5 metrics first, unknown keys kept)."""
+    """Markdown lines for the manifest ``classification`` block (v6/v5 metrics first, unknown keys kept)."""
     if not isinstance(classification, dict) or not classification:
         return []
     lines = ["", "## Classification ({})".format(_md(schema_version or "-")), "",
@@ -198,6 +207,10 @@ def classification_markdown(classification: Any, schema_version: Any = None) -> 
     keys += [k for k in classification if k not in known]
     for key in keys:
         lines.append("| {} | `{}` | {} |".format(_md(known.get(key, key)), _md(key), _metric(classification[key])))
+    operating = c.to_optional_int(classification.get("form_d_operating_leads"))
+    if operating is not None and not isinstance(classification.get("form_d_operating_leads"), (dict, list)):
+        lines += ["", "Operating companies: {} Form D leads (v6 `is_operating_company`; pooled investment funds, "
+                  "SPVs and feeders excluded).".format(operating)]
     return lines
 
 
@@ -227,7 +240,7 @@ def recommendations_markdown(report: Dict[str, Any]) -> str:
             if r.get("record_count") is not None:
                 lines.append("- Records in today's run: {}".format(r.get("record_count")))
             lines.append("- Full pack unlocks beyond the free 10-row preview:")
-            lines += ["  - {}".format(_md(u)) for u in r.get("v5_unlocks") or []]
+            lines += ["  - {}".format(_md(u)) for u in r.get("unlocks") or r.get("v5_unlocks") or []]
     excluded = report.get("excluded") or []
     if excluded:
         lines += ["", "Excluded by budget: " + ", ".join(
@@ -282,7 +295,8 @@ def cmd_catalog(args: argparse.Namespace, transport: Optional[c.Transport]) -> s
 def cmd_form_d(args: argparse.Namespace, transport: Optional[c.Transport]) -> str:
     rows = c.fetch_form_d_preview(args.base_url, **_kw(args, transport))
     rows = c.filter_form_d(rows, min_score=args.min_score, tech_only=args.tech_only, funding_tier=args.tier,
-                           state=args.state, query=args.query, limit=args.limit)
+                           state=args.state, query=args.query, limit=args.limit,
+                           operating_only=args.operating_only)
     return format_rows(rows, args.format)
 
 
@@ -306,6 +320,14 @@ def cmd_recommend(args: argparse.Namespace, transport: Optional[c.Transport]) ->
     return recommendations_markdown(report) if args.format == "markdown" else to_json(report)
 
 
+def cmd_schema(args: argparse.Namespace, transport: Optional[c.Transport]) -> str:
+    """Offline: render :func:`client.schema_markdown` or the JSON schema (no network access)."""
+    if args.format == "json":
+        return to_json(c.schema_json())
+    text = c.schema_markdown()
+    return text if text.endswith("\n") else text + "\n"
+
+
 COMMANDS: Dict[str, Callable[[argparse.Namespace, Optional[c.Transport]], str]] = {
     "summary": cmd_summary,
     "catalog": cmd_catalog,
@@ -313,6 +335,7 @@ COMMANDS: Dict[str, Callable[[argparse.Namespace, Optional[c.Transport]], str]] 
     "form-d": cmd_form_d,
     "tenders": cmd_tenders,
     "cws": cmd_cws,
+    "schema": cmd_schema,
 }
 
 

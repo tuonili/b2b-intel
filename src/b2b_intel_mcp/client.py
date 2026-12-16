@@ -360,6 +360,25 @@ def to_bool(value: Any) -> bool:
     return value is not None and str(value).strip().lower() in _TRUTHY
 
 
+_FALSY = frozenset({"0", "false", "no", "n", "f", "off"})
+
+
+def to_optional_bool(value: Any) -> Optional[bool]:
+    """``True``/``False`` for boolean-like values (``True``, ``"false"``, ``1``, ``"no"`` ...), else ``None``."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return None if value != value else value != 0
+    text = str(value).strip().lower()
+    if text in _TRUTHY:
+        return True
+    if text in _FALSY:
+        return False
+    return None
+
+
 # ----------------------------------------------------------------------------- CSV previews
 
 
@@ -400,8 +419,13 @@ def _convert(rows: List[Row], *, floats: Sequence[str] = (), ints: Sequence[str]
 
 
 def parse_form_d_csv(text: str) -> List[Row]:
-    return _convert(parse_csv_rows(text), floats=("total_offering_amount", "total_amount_sold"),
+    """Parse Form D CSV rows; a v6 ``is_operating_company`` column (full pack) becomes ``True``/``False``/``None``."""
+    rows = _convert(parse_csv_rows(text), floats=("total_offering_amount", "total_amount_sold"),
                     ints=("lead_score",), bools=("is_tech",))
+    for row in rows:
+        if "is_operating_company" in row:
+            row["is_operating_company"] = to_optional_bool(row["is_operating_company"])
+    return rows
 
 
 def parse_tenders_csv(text: str) -> List[Row]:
@@ -414,10 +438,17 @@ def parse_cws_csv(text: str) -> List[Row]:
 
 
 def fetch_form_d_preview(base_url: Optional[str] = None, *, transport: Optional[Transport] = None,
-                         timeout: float = DEFAULT_TIMEOUT, allow_private: bool = False) -> List[Row]:
-    """Fetch ``sample_form_d_preview.csv`` (amounts -> float, lead_score -> int, is_tech -> bool)."""
-    return parse_form_d_csv(fetch_text(FORM_D_FILE, base_url, transport=transport, timeout=timeout,
+                         timeout: float = DEFAULT_TIMEOUT, allow_private: bool = False,
+                         operating_only: bool = False) -> List[Row]:
+    """Fetch ``sample_form_d_preview.csv`` (amounts -> float, lead_score -> int, is_tech -> bool).
+
+    ``operating_only=True`` (v6) drops pooled investment funds, SPVs and feeders (:func:`is_pooled_fund_row`).
+    """
+    rows = parse_form_d_csv(fetch_text(FORM_D_FILE, base_url, transport=transport, timeout=timeout,
                                        allow_private=allow_private))
+    if operating_only:
+        rows = [row for row in rows if not is_pooled_fund_row(row)]
+    return rows
 
 
 def fetch_tenders_preview(base_url: Optional[str] = None, *, transport: Optional[Transport] = None,
@@ -524,6 +555,47 @@ def _key(value: Any) -> str:
     return re.sub(r"[\s\-]+", "_", _norm(value))
 
 
+# v6 operating-company rules (mirror the documented ``is_operating_company`` logic in llms.txt).
+POOLED_GROUP_TERMS = ("pooled investment", "hedge fund", "private equity", "venture capital", "investment fund",
+                      "real estate")
+_FUND_NAME = re.compile(
+    r"(?<![a-z0-9])(?:funds?|master\s+series|feeder|spv|opportunities,?\s+l\.?p|capital\s+partners|"
+    r"ventures,?\s+l\.?p)(?![a-z0-9])"
+)
+_OPERATING_GROUP = re.compile(
+    r"(?<![a-z0-9])(?:tech|software|saas|computer|telecommunications|biotech|pharmaceutical|manufactur|commercial)"
+)
+
+
+def is_pooled_fund_row(row: Mapping[str, Any]) -> bool:
+    """True when a Form D row is a pooled investment vehicle (fund / SPV / feeder / real-estate vehicle).
+
+    Pure and deterministic (v6 rules documented in ``llms.txt``):
+
+    1. An explicit boolean-like ``is_operating_company`` value wins (``False`` -> pooled).
+    2. Otherwise ``industry_group`` / ``entity_type`` containing pooled investment, hedge fund, private
+       equity, venture capital, investment fund or real estate marks a pooled vehicle.
+    3. Otherwise a fund-like ``company_name`` (whole words: fund, master series, feeder, SPV, opportunities
+       LP, capital partners, ventures LP) marks a pooled vehicle unless ``industry_group`` is an operating
+       group (tech*, software, SaaS, computer*, telecommunications, biotech*, pharmaceutical*, manufactur*,
+       commercial).
+    """
+    if not isinstance(row, Mapping):
+        return False
+    flag = row.get("is_operating_company")
+    if flag is not None and str(flag).strip() != "":
+        operating = to_optional_bool(flag)
+        if operating is not None:
+            return not operating
+    group = _norm(row.get("industry_group"))
+    entity = _norm(row.get("entity_type"))
+    if any(term in group or term in entity for term in POOLED_GROUP_TERMS):
+        return True
+    if _FUND_NAME.search(_norm(row.get("company_name"))):
+        return _OPERATING_GROUP.search(group) is None
+    return False
+
+
 def _matches_query(row: Mapping[str, Any], query: Optional[str], fields: Sequence[str]) -> bool:
     needle = _norm(query)
     if not needle:
@@ -539,8 +611,12 @@ def _apply_limit(rows: List[Row], limit: Optional[int]) -> List[Row]:
 
 def filter_form_d(rows: Iterable[Mapping[str, Any]], *, min_score: Optional[int] = 0, tech_only: bool = False,
                   funding_tier: Optional[str] = None, state: Optional[str] = None,
-                  query: Optional[str] = None, limit: Optional[int] = 10) -> List[Row]:
-    """Filter Form D preview rows (case-insensitive, ``None``-safe). ``limit=None`` returns all matches."""
+                  query: Optional[str] = None, limit: Optional[int] = 10,
+                  operating_only: bool = False) -> List[Row]:
+    """Filter Form D preview rows (case-insensitive, ``None``-safe). ``limit=None`` returns all matches.
+
+    ``operating_only=True`` (v6) excludes pooled investment funds, SPVs and feeders (:func:`is_pooled_fund_row`).
+    """
     floor = to_int(min_score)
     tier = _key(funding_tier)
     st = _norm(state)
@@ -551,6 +627,8 @@ def filter_form_d(rows: Iterable[Mapping[str, Any]], *, min_score: Optional[int]
         if to_int(row.get("lead_score")) < floor:
             continue
         if tech_only and not to_bool(row.get("is_tech")):
+            continue
+        if operating_only and is_pooled_fund_row(row):
             continue
         if tier and _key(row.get("funding_tier")) != tier:
             continue
@@ -640,9 +718,9 @@ def fetch_summary(base_url: Optional[str] = None, *, transport: Optional[Transpo
     return build_summary(manifest, catalog, base)
 
 
-# ----------------------------------------------------------------------------- v5 schema
+# ----------------------------------------------------------------------------- v6 schema
 
-SCHEMA_VERSION = "v5"
+SCHEMA_VERSION = "v6"
 PREVIEW_ROWS = 10
 
 # (name, type, since, description) -- mirrors the public schema documented in llms.txt.
@@ -675,7 +753,8 @@ DATASET_SCHEMAS: List[Dict[str, Any]] = [
             ("investor_count", "integer", "", "investors already invested"),
             ("executives", "list of strings", "", "related persons named in the filing"),
             ("sec_filing_url", "string", "", "public EDGAR filing index URL"),
-            ("is_tech", "boolean", "v4", "technology / software / AI / biotech / fintech keyword match"),
+            ("is_tech", "boolean", "v4", 'technology / software / AI / biotech / fintech keyword match; since v6 '
+                                         'always false when industry_group contains "pooled investment"'),
             ("funding_tier", "string", "v4", "growth, series_a_b, seed or undisclosed"),
             ("lead_score", "integer 0-100", "v4", "deterministic outbound lead score"),
             ("sec_cik_url", "string", "v5", "public EDGAR company page for the CIK"),
@@ -683,10 +762,25 @@ DATASET_SCHEMAS: List[Dict[str, Any]] = [
             ("executive_count", "integer", "v5", "number of related persons in the filing"),
             ("funding_completion_pct", "number 0-100", "v5", "total_amount_sold / total_offering_amount x 100, capped"),
             ("is_b2b_icp", "boolean", "v5", "tech, money sold and not a pooled investment vehicle"),
+            ("is_operating_company", "boolean", "v6", "operating company (true) vs. pooled investment vehicle / SPV / "
+                                                      "feeder / real-estate vehicle (false)"),
+            ("sec_website", "string", "v6", "company website from the official SEC EDGAR submissions API; empty "
+                                            "when unavailable"),
+            ("sic_code", "string", "v6", "SEC Standard Industrial Classification code from the submissions API"),
+            ("sic_description", "string", "v6", "SEC Standard Industrial Classification description from the "
+                                                "submissions API"),
+            ("state_of_inc", "string", "v6", "state of incorporation from the SEC EDGAR submissions API"),
         ),
         "v5_changes": ("buyer-value fields `sec_cik_url`, `primary_executive`, `executive_count`, "
                        "`funding_completion_pct` and `is_b2b_icp`",),
-        "notes": ("Sort order: `lead_score` desc, then `total_amount_sold` desc.",),
+        "v6_changes": ("operating-company prioritization: `is_operating_company` flags pooled investment funds, "
+                       "SPVs and feeders (never `is_tech`; they only backfill the free preview)",
+                       "up to 80 Form D filings scanned per run",
+                       "official SEC EDGAR submissions enrichment (`sec_website`, `sic_code`, `sic_description`, "
+                       "`state_of_inc`) for the top 25 operating leads with a CIK; a failed lookup leaves the "
+                       "fields empty (never guessed)"),
+        "notes": ("Sort order: `lead_score` desc, then `total_amount_sold` desc; since v6 the free preview lists "
+                  "operating companies first.",),
     },
     {
         "category": "gov_tenders",
@@ -716,6 +810,7 @@ DATASET_SCHEMAS: List[Dict[str, Any]] = [
         "v5_changes": ("cross-portal deduplication (`dedupe_gov_tenders`): same title + buyer + deadline day merged, "
                        "richer record kept",
                        "higher-precision `is_tech_tender` (procurement boilerplate ignored)"),
+        "v6_changes": ("widened US SAM.gov coverage (50 notices per call)",),
         "notes": ("Sort order: `value_amount` desc, then soonest `deadline`; expired notices are dropped.",),
     },
     {
@@ -741,6 +836,7 @@ DATASET_SCHEMAS: List[Dict[str, Any]] = [
             ("opportunity_score", "integer 0-100", "v5", "reach + underserved replacement + proven demand + reviews"),
         ),
         "v5_changes": ("`opportunity_score` (0-100) for every listing",),
+        "v6_changes": ("widened Chrome Web Store coverage (4 search queries per run)",),
         "notes": (),
     },
 ]
@@ -758,12 +854,14 @@ def _codes(names: Iterable[str]) -> str:
 def _field_groups(ds: Mapping[str, Any]) -> Dict[str, List[str]]:
     preview = set(ds["preview_columns"])
     private = set(ds["full_pack_only"])
-    groups: Dict[str, List[str]] = {"private": [], "v5": [], "extra": []}
+    groups: Dict[str, List[str]] = {"private": [], "v5": [], "v6": [], "extra": []}
     for name, _ftype, since, _desc in ds["fields"]:
         if name in private:
             groups["private"].append(name)
         elif name in preview:
             continue
+        elif since.startswith("v6"):
+            groups["v6"].append(name)
         elif since.startswith("v5"):
             groups["v5"].append(name)
         else:
@@ -771,56 +869,108 @@ def _field_groups(ds: Mapping[str, Any]) -> Dict[str, List[str]]:
     return groups
 
 
+def _availability(ds: Mapping[str, Any], name: str) -> str:
+    if name in ds["full_pack_only"]:
+        return "full pack only (never in previews)"
+    if name in ds["preview_columns"]:
+        return "preview + full pack"
+    return "full pack"
+
+
+def _since_fields(ds: Mapping[str, Any], version: str) -> List[str]:
+    return [name for name, _ftype, since, _desc in ds["fields"] if since.startswith(version)]
+
+
+CLASSIFICATION_KEYS = ("form_d_tech_leads", "form_d_funding_tiers", "gov_tech_tenders", "cws_growth_signals",
+                       "form_d_b2b_icp_leads", "form_d_operating_leads")
+
+
 def schema_markdown() -> str:
-    """Markdown documentation of the v5 schemas of all three datasets (preview vs. full-pack fields)."""
+    """Markdown documentation of the v6 schemas (v5 fields included) of all three datasets.
+
+    Every field lists its type, since-version and availability (free preview vs. full pack).
+    """
     lines = [
         "# b2b-intel data schema ({})".format(SCHEMA_VERSION),
         "",
         "Three daily datasets built only from official public records. The free previews (`sample_*_preview.csv`) "
         "carry the top {} rows and a subset of columns; the full daily packs (CSV + JSON + `executive_brief.md` + "
-        "`manifest.json`) carry every field below. All v4 files and preview columns are unchanged in v5.".format(
-            PREVIEW_ROWS),
+        "`manifest.json`) carry every field below. v6 is additive: all v4/v5 files, preview columns and manifest "
+        "keys are unchanged.".format(PREVIEW_ROWS),
         "",
     ]
     for ds in DATASET_SCHEMAS:
-        preview = set(ds["preview_columns"])
-        private = set(ds["full_pack_only"])
         lines += [
             "## {} (`{}`)".format(ds["title"], ds["dataset"]),
             "",
             "- Free preview: `{}` (top {} rows)".format(ds["preview_file"], PREVIEW_ROWS),
             "- Preview columns: {}".format(_codes(ds["preview_columns"])),
+        ]
+        for version in ("v5", "v6"):
+            names = _since_fields(ds, version)
+            if names:
+                lines.append("- {} fields (full pack): {}".format(version, _codes(names)))
+        lines += [
             "- `manifest.json` count key: `counts.{}`".format(ds["count_key"]),
             "",
             "| Field | Type | Since | Availability | Description |",
             "| --- | --- | --- | --- | --- |",
         ]
         for name, ftype, since, desc in ds["fields"]:
-            if name in private:
-                where = "full pack only (never in previews)"
-            elif name in preview:
-                where = "preview + full pack"
-            else:
-                where = "full pack"
-            lines.append("| `{}` | {} | {} | {} | {} |".format(name, ftype, since or "-", where, desc))
+            lines.append("| `{}` | {} | {} | {} | {} |".format(name, ftype, since or "-", _availability(ds, name), desc))
         lines.append("")
-        lines += ["- v5: {}".format(change) for change in ds.get("v5_changes", ())]
+        for version in ("v5", "v6"):
+            lines += ["- {}: {}".format(version, change) for change in ds.get(version + "_changes", ())]
         lines += ["- {}".format(note) for note in ds.get("notes", ())]
         lines.append("")
     lines += [
         "## Full-pack only fields",
         "",
         "`executives` and `primary_executive` (Form D related persons) are only shipped in the paid full pack and are "
-        "never published in the free previews. Every other field marked `full pack` is also absent from the previews.",
+        "never published in the free previews. Every other field marked `full pack` -- including the v6 "
+        "`is_operating_company` flag and the SEC EDGAR `sec_website` / `sic_code` / `sic_description` / "
+        "`state_of_inc` enrichment -- is also absent from the previews.",
+        "",
+        "## Operating companies (v6)",
+        "",
+        "The free Form D preview lists operating companies first (pooled funds only backfill). "
+        "`b2b-intel form-d --operating-only` and the `operating_only` argument of `b2b_intel_form_d_preview` drop "
+        "pooled investment funds, SPVs and feeders: an explicit `is_operating_company` value wins, otherwise the "
+        "documented v6 `industry_group` / `entity_type` / `company_name` rules apply. Leads with a `sec_website` "
+        "can be enriched with web-intel-cli: `uvx --from git+https://github.com/tuonili/web-intel-cli.git "
+        "web-intel audit <domain> --discover`.",
         "",
         "## Classification summary (`manifest.json`)",
         "",
         "`classification` carries `form_d_tech_leads`, `form_d_funding_tiers`, `gov_tech_tenders`, "
-        "`cws_growth_signals` and the v5 `form_d_b2b_icp_leads`. A count of 0 in `counts` means the source failed or "
+        "`cws_growth_signals`, the v5 `form_d_b2b_icp_leads` and the v6 `classification.form_d_operating_leads` "
+        "(Form D leads that are operating companies). A count of 0 in `counts` means the source failed or "
         "returned nothing; records are never fabricated or backfilled.",
         "",
     ]
     return "\n".join(lines)
+
+
+def schema_json() -> Dict[str, Any]:
+    """JSON-friendly :data:`DATASET_SCHEMAS`: ``{"schema_version": ..., "datasets": [...]}``."""
+    datasets = []
+    for ds in DATASET_SCHEMAS:
+        datasets.append({
+            "category": ds["category"],
+            "dataset": ds["dataset"],
+            "title": ds["title"],
+            "preview_file": ds["preview_file"],
+            "count_key": ds["count_key"],
+            "preview_columns": list(ds["preview_columns"]),
+            "full_pack_only": list(ds["full_pack_only"]),
+            "fields": [{"name": name, "type": ftype, "since": since or None, "availability": _availability(ds, name),
+                        "description": desc} for name, ftype, since, desc in ds["fields"]],
+            "v5_changes": list(ds.get("v5_changes", ())),
+            "v6_changes": list(ds.get("v6_changes", ())),
+            "notes": list(ds.get("notes", ())),
+        })
+    return {"schema_version": SCHEMA_VERSION, "preview_rows": PREVIEW_ROWS,
+            "classification_keys": list(CLASSIFICATION_KEYS), "datasets": datasets}
 
 
 def manifest_record_count(category: str, manifest: Optional[Mapping[str, Any]]) -> Optional[int]:
@@ -837,9 +987,23 @@ def manifest_record_count(category: str, manifest: Optional[Mapping[str, Any]]) 
     return None if ds is None else to_optional_int(counts.get(ds["count_key"]))
 
 
-def pack_v5_unlocks(category: str, manifest: Optional[Mapping[str, Any]] = None) -> List[str]:
-    """What the full pack of ``category`` unlocks beyond the free 10-row preview (v5 schema)."""
+def _schema_level(manifest: Optional[Mapping[str, Any]]) -> int:
+    """Numeric schema level of ``manifest`` (``"v5"`` -> 5); missing / unparseable -> :data:`SCHEMA_VERSION`."""
+    current = int(SCHEMA_VERSION.lstrip("v"))
+    if not isinstance(manifest, Mapping):
+        return current
+    match = re.fullmatch(r"\s*v?(\d{1,3})\s*", str(manifest.get("schema_version") or ""), re.IGNORECASE)
+    return int(match.group(1)) if match else current
+
+
+def pack_unlocks(category: str, manifest: Optional[Mapping[str, Any]] = None) -> List[str]:
+    """What the full pack of ``category`` unlocks beyond the free 10-row preview (v5 + v6 schema).
+
+    v6 columns and enhancements are listed unless ``manifest`` reports an older ``schema_version``
+    (e.g. a ``v5`` mirror), in which case the output is exactly the v5 list of 0.2.0.
+    """
     count = manifest_record_count(category, manifest)
+    v6 = _schema_level(manifest) >= 6
     ds = dataset_schema(category)
     if ds is not None:
         groups = _field_groups(ds)
@@ -853,6 +1017,10 @@ def pack_v5_unlocks(category: str, manifest: Optional[Mapping[str, Any]] = None)
             out.append("v5 columns: {}".format(_codes(groups["v5"])))
         else:
             out += ["v5: {}".format(change) for change in ds.get("v5_changes", ())]
+        if v6:
+            if groups["v6"]:
+                out.append("v6 columns: {}".format(_codes(groups["v6"])))
+            out += ["v6: {}".format(change) for change in ds.get("v6_changes", ())]
         if groups["extra"]:
             out.append("Extra columns: {}".format(_codes(groups["extra"])))
         out.append("CSV + JSON + `executive_brief.md` + `manifest.json`")
@@ -871,16 +1039,26 @@ def pack_v5_unlocks(category: str, manifest: Optional[Mapping[str, Any]] = None)
                 parts.append("v5 {}".format(_codes(groups["v5"])))
             else:
                 parts += ["v5 {}".format(change) for change in item.get("v5_changes", ())]
+            if v6:
+                if groups["v6"]:
+                    parts.append("v6 {}".format(_codes(groups["v6"])))
+                else:
+                    parts += ["v6 {}".format(change) for change in item.get("v6_changes", ())]
             out.append("{}: {}".format(item["title"], "; ".join(parts)))
         out.append("Previews, `executive_brief.md` and `manifest.json` included")
         return out
     if category == "pro_suite":
         return [
-            "Self-hosted Python source of the `b2b-intel` pipeline that produces every v5 field of all 3 datasets",
+            "Self-hosted Python source of the `b2b-intel` pipeline that produces every {} field of all 3 "
+            "datasets".format("v5 and v6" if v6 else "v5"),
             "Run it on your own schedule and infrastructure instead of buying daily packs",
             "Ships with offline tests (see the live llms.txt description)",
         ]
     return []
+
+
+# Backward-compatible 0.2.0 name: identical to :func:`pack_unlocks` so existing callers never break.
+pack_v5_unlocks = pack_unlocks
 
 
 # ----------------------------------------------------------------------------- pack advisor
@@ -890,7 +1068,8 @@ RECOMMEND_CATEGORIES = ("bundle", "pro_suite", "form_d", "gov_tenders", "cws")
 _GENERIC_FIT = {"bundle": 5, "pro_suite": 4, "form_d": 3, "gov_tenders": 2, "cws": 1}
 GOAL_KEYWORDS: Dict[str, Sequence[str]] = {
     "form_d": ("startup", "startups", "form d", "formd", "sec", "edgar", "vc", "vcs", "venture", "funded",
-               "funding", "fundraise", "raised", "icp", "lead", "leads", "prospect", "prospects", "outbound"),
+               "funding", "fundraise", "raised", "icp", "lead", "leads", "prospect", "prospects", "outbound",
+               "operating", "operating company", "sic", "sec website"),
     "gov_tenders": ("tender", "tenders", "rfp", "rfps", "rfq", "procurement", "gov", "government", "public sector",
                     "bid", "bids", "contract", "contracts", "ted", "sam gov"),
     "cws": ("chrome", "extension", "extensions", "cws", "niche", "niches", "browser", "web store", "plugin",
@@ -908,13 +1087,15 @@ _GOAL_PATTERNS = {
 }
 _PACK_PITCH = {
     "form_d": "Daily SEC Form D funded startups: newly funded US companies scored for outbound (is_tech, "
-              "funding_tier, lead_score) plus v5 B2B ICP and funding-completion fields.",
+              "funding_tier, lead_score), v5 B2B ICP and funding-completion fields, and the v6 operating-company "
+              "flag (pooled funds / SPVs deprioritized) plus official SEC EDGAR website / SIC / "
+              "state-of-incorporation enrichment.",
     "gov_tenders": "Active UK/EU/US government tenders sorted by value with deadlines, v5 cross-portal "
-                   "deduplication and higher-precision tech flags.",
+                   "deduplication, higher-precision tech flags and v6 widened SAM.gov coverage (50 notices per call).",
     "cws": "Chrome Web Store AI & productivity listings with growth_signal and the v5 opportunity_score for "
-           "spotting extension niches.",
+           "spotting extension niches, with v6 widened coverage (4 search queries per run).",
     "bundle": "All three daily packs (Form D, gov tenders, Chrome Web Store) in one zip.",
-    "pro_suite": "Self-hosted Python pipeline source: generate the v5 datasets yourself on your own schedule.",
+    "pro_suite": "Self-hosted Python pipeline source: generate the v6 datasets yourself on your own schedule.",
 }
 
 
@@ -942,7 +1123,8 @@ def _today_line(category: str, manifest: Optional[Mapping[str, Any]]) -> str:
     extras: List[str] = []
     if category == "form_d":
         noun = "Form D leads"
-        for key, label in (("form_d_tech_leads", "tech"), ("form_d_b2b_icp_leads", "v5 B2B ICP")):
+        for key, label in (("form_d_operating_leads", "operating"), ("form_d_tech_leads", "tech"),
+                           ("form_d_b2b_icp_leads", "v5 B2B ICP")):
             value = to_optional_int(cls.get(key))
             if value is not None:
                 extras.append("{} {}".format(value, label))
@@ -1033,6 +1215,7 @@ def _rank_packs(catalog: Optional[Iterable[Mapping[str, Any]]], manifest: Option
         if cat == "bundle":
             parts.append(_bundle_savings(entries, price))
         parts.append(_today_line(cat, manifest))
+        unlocks = pack_unlocks(cat, manifest)
         recommendations.append({
             "rank": rank,
             "title": entry.get("title"),
@@ -1045,7 +1228,8 @@ def _rank_packs(catalog: Optional[Iterable[Mapping[str, Any]]], manifest: Option
             "score": score,
             "matched_keywords": matched,
             "rationale": " ".join(p for p in parts if p),
-            "v5_unlocks": pack_v5_unlocks(cat, manifest),
+            "unlocks": unlocks,
+            "v5_unlocks": list(unlocks),  # backward-compatible alias of "unlocks"
             "record_count": manifest_record_count(cat, manifest),
         })
     return recommendations, excluded, hits
@@ -1056,7 +1240,7 @@ def recommend_packs(catalog: Optional[Iterable[Mapping[str, Any]]], manifest: Op
                     self_hosted: bool = False) -> List[Dict[str, Any]]:
     """Rank live ``llms.txt`` catalog entries for a buyer goal (deterministic, offline).
 
-    ``goal`` keywords map to packs (startup / form d / vc / funded / icp -> Form D; tender / rfp /
+    ``goal`` keywords map to packs (startup / form d / vc / funded / icp / operating / sic -> Form D; tender / rfp /
     procurement / gov -> Gov Tenders; chrome / extension / cws / niche -> CWS; all / bundle /
     everything -> Bundle; self-hosted / pipeline / automation / scraper / python / source -> Pro Suite).
     Packs priced above ``max_budget_usd`` (or with an unknown price when a budget is set) are dropped;
@@ -1084,7 +1268,7 @@ def build_recommendations(catalog: Optional[Iterable[Mapping[str, Any]]], manife
         "recommendations": recommendations,
         "excluded": excluded,
         "note": "Prices and checkout links are parsed live from llms.txt (Base USDC). Free previews carry only "
-                "the top {} rows; v5_unlocks lists what each full pack adds.".format(PREVIEW_ROWS),
+                "the top {} rows; unlocks (alias v5_unlocks) lists what each full pack adds.".format(PREVIEW_ROWS),
     }
     if base_url:
         report["storefront"] = base_url

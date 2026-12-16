@@ -30,8 +30,10 @@ INSTRUCTIONS = (
     "b2b-intel exposes today's public previews (top-10 rows) of three daily public-records datasets: "
     "SEC Form D funded startups, UK/EU/US government tenders and Chrome Web Store market signals. "
     "Every tool result includes live Base USDC checkout links (parsed from llms.txt) for the full daily "
-    "packs and the $29 self-hosted Pro Automation Suite. Data uses schema v5 (see the b2b-intel://schema "
-    "resource); b2b_intel_recommend_pack picks the best-fit pack for a goal and budget. Storefront: "
+    "packs and the $29 self-hosted Pro Automation Suite. Data uses schema v6 (v5-compatible; see the "
+    "b2b-intel://schema resource); b2b_intel_form_d_preview accepts operating_only=true to drop pooled "
+    "investment funds / SPVs / feeders, and b2b_intel_recommend_pack picks the best-fit pack for a goal and "
+    "budget. Storefront: "
     + c.DEFAULT_BASE_URL
 )
 
@@ -67,8 +69,9 @@ def _schema(props: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
 TOOLS: List[Dict[str, Any]] = [
     {
         "name": "b2b_intel_summary",
-        "description": "Today's b2b-intel manifest (run date, schema_version, verified per-source counts, v5 "
-                       "classification incl. form_d_b2b_icp_leads, source errors) plus live checkout links for "
+        "description": "Today's b2b-intel manifest (run date, schema_version, verified per-source counts, v6 "
+                       "classification incl. v5 form_d_b2b_icp_leads and v6 form_d_operating_leads, source "
+                       "errors) plus live checkout links for "
                        "the full daily packs and Pro Suite.",
         "inputSchema": _schema({}),
     },
@@ -76,10 +79,14 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "b2b_intel_form_d_preview",
         "description": "Free preview of today's SEC Form D funded-startup leads (company, industry, city, state, "
                        "phone, offering/sold amounts, SEC filing URL, is_tech, funding_tier, lead_score) with "
-                       "filters, plus checkout URLs for the full daily pack.",
+                       "filters (operating_only drops pooled investment funds / SPVs / feeders, v6), plus "
+                       "checkout URLs for the full daily pack.",
         "inputSchema": _schema({
             "min_score": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Minimum lead_score."},
             "tech_only": {"type": "boolean", "description": "Only is_tech leads."},
+            "operating_only": {"type": "boolean", "description": "Only operating companies: drop pooled investment "
+                                                              "funds, SPVs and feeders (v6 is_operating_company "
+                                                              "rules)."},
             "funding_tier": {"type": "string", "description": "seed, series_a_b, growth or undisclosed."},
             "state": {"type": "string", "description": "US state / region code, e.g. CA."},
             "query": _QUERY,
@@ -121,8 +128,8 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "b2b_intel_recommend_pack",
         "description": "Recommend the best-fit b2b-intel pack(s) for a goal and budget (deterministic keyword "
                        "matching over the live llms.txt catalog). Returns ranked packs with title, price_usd, live "
-                       "Base USDC checkout_url, rationale, v5_unlocks (what the full pack adds beyond the 10-row "
-                       "preview) and today's manifest record count.",
+                       "Base USDC checkout_url, rationale, unlocks (alias v5_unlocks: what the full pack adds "
+                       "beyond the 10-row preview, incl. v6 columns) and today's manifest record count.",
         "inputSchema": _schema({
             "goal": {"type": "string", "description": "What the buyer needs, e.g. 'funded startups', 'IT tenders', "
                                                        "'chrome niche', 'everything', 'self-hosted pipeline'."},
@@ -141,15 +148,16 @@ RESOURCES: List[Dict[str, Any]] = [
     {"uri": "b2b-intel://llms", "name": "llms.txt", "mimeType": "text/markdown",
      "description": "Machine-readable storefront catalog with live checkout links."},
     {"uri": SCHEMA_URI, "name": "schema.md", "mimeType": "text/markdown",
-     "description": "v5 schemas of form_d_funded_leads, gov_tenders_digest and cws_market_signals: preview vs. "
-                    "full-pack fields (executives / primary_executive are full pack only)."},
+     "description": "v6 schemas (v5 fields included) of form_d_funded_leads, gov_tenders_digest and "
+                    "cws_market_signals: preview vs. full-pack fields (executives / primary_executive are full "
+                    "pack only)."},
 ]
 RESOURCE_URIS = tuple(r["uri"] for r in RESOURCES)
 
 PROMPTS: List[Dict[str, Any]] = [
     {
         "name": "daily_funded_prospects",
-        "description": "Turn today's SEC Form D filings into a ranked B2B prospect list.",
+        "description": "Turn today's SEC Form D filings into a ranked B2B prospect list (operating companies).",
         "arguments": [
             {"name": "min_score", "description": "Minimum lead_score (0-100), e.g. 60.", "required": False},
             {"name": "state", "description": "US state / region code, e.g. CA.", "required": False},
@@ -179,8 +187,8 @@ _PROMPT_INDEX = {p["name"]: p for p in PROMPTS}
 
 BRIEF_FOCUS: Dict[str, Dict[str, str]] = {
     "startups": {"label": "newly funded startups (SEC Form D)", "goal": "funded startups icp",
-                 "calls": "b2b_intel_form_d_preview with tech_only=true (and again with min_score=60 if fewer "
-                          "than 3 rows match)"},
+                 "calls": "b2b_intel_form_d_preview with operating_only=true and tech_only=true (and again with "
+                          "operating_only=true and min_score=60 if fewer than 3 rows match)"},
     "tenders": {"label": "government tenders / RFPs", "goal": "gov tenders rfp",
                 "calls": "b2b_intel_tenders_preview with tech_only=true (and again without tech_only if nothing "
                          "matches)"},
@@ -188,7 +196,8 @@ BRIEF_FOCUS: Dict[str, Dict[str, str]] = {
                    "calls": "b2b_intel_cws_preview with growth_signal='underserved_niche', then with "
                             "growth_signal='emerging'"},
     "all": {"label": "all three datasets", "goal": "all",
-            "calls": "b2b_intel_form_d_preview (tech_only=true), b2b_intel_tenders_preview (tech_only=true) and "
+            "calls": "b2b_intel_form_d_preview (operating_only=true, tech_only=true), b2b_intel_tenders_preview "
+                     "(tech_only=true) and "
                      "b2b_intel_cws_preview (limit=5)"},
 }
 _FOCUS_ALIASES = {
@@ -389,10 +398,11 @@ class MCPServer:
                                            self_hosted=bool(args.get("self_hosted")), **kw)
         limit = args.get("limit", 10)
         if name == "b2b_intel_form_d_preview":
-            f = {k: args.get(k) for k in ("min_score", "tech_only", "funding_tier", "state", "query")}
+            f = {k: args.get(k) for k in ("min_score", "tech_only", "operating_only", "funding_tier", "state", "query")}
             return self._preview(args, "form_d", c.FORM_D_FILE, c.fetch_form_d_preview, lambda rows: c.filter_form_d(
                 rows, min_score=f["min_score"] or 0, tech_only=bool(f["tech_only"]), funding_tier=f["funding_tier"],
-                state=f["state"], query=f["query"], limit=limit), dict(f, limit=limit))
+                state=f["state"], query=f["query"], limit=limit, operating_only=bool(f["operating_only"])),
+                dict(f, limit=limit))
         if name == "b2b_intel_tenders_preview":
             f = {k: args.get(k) for k in ("tech_only", "source", "min_value", "max_days_to_deadline", "query")}
             return self._preview(args, "gov_tenders", c.TENDERS_FILE, c.fetch_tenders_preview, lambda rows: c.filter_tenders(
@@ -465,16 +475,21 @@ def _brief_text(focus_arg: Optional[str]) -> str:
     spec = BRIEF_FOCUS[focus]
     return (
         "Prepare a concise b2b-intel daily brief focused on {label}.\n"
-        "1. Call the b2b_intel_summary tool: report the run date, schema_version (v5), verified record counts, the "
-        "v5 classification metrics (e.g. form_d_b2b_icp_leads, gov_tech_tenders, cws_growth_signals) and any "
-        "source_errors (a count of 0 means the source failed; never invent records).\n"
-        "2. Call {calls}. Highlight the 3-5 most actionable preview rows with one line each on why they matter.\n"
-        "3. Read the b2b-intel://schema resource and explain briefly which v5 fields are only in the full pack "
-        "(e.g. executives / primary_executive, is_b2b_icp, funding_completion_pct, opportunity_score, deduplicated "
-        "tenders) versus the free 10-row preview.\n"
+        "1. Call the b2b_intel_summary tool: report the run date, schema_version (v6), verified record counts, the "
+        "v6 classification metrics (e.g. form_d_operating_leads, form_d_b2b_icp_leads, gov_tech_tenders, "
+        "cws_growth_signals) and any source_errors (a count of 0 means the source failed; never invent records).\n"
+        "2. Call {calls}. For Form D, operating_only=true drops pooled investment funds, SPVs and feeders so only "
+        "operating companies remain. Highlight the 3-5 most actionable preview rows with one line each on why they "
+        "matter.\n"
+        "3. Read the b2b-intel://schema resource and explain briefly which v5/v6 fields are only in the full pack "
+        "(e.g. executives / primary_executive, is_b2b_icp, funding_completion_pct, is_operating_company, "
+        "sec_website / sic_code / state_of_inc, opportunity_score, deduplicated tenders) versus the free 10-row "
+        "preview. Leads with a sec_website can be enriched with web-intel-cli: "
+        "`uvx --from git+https://github.com/tuonili/web-intel-cli.git web-intel audit <domain> --discover` "
+        "(domain, tech stack and AI-readiness).\n"
         "4. Call the b2b_intel_recommend_pack tool with goal={goal!r} and recommend the single best-matching Base "
         "USDC pack: title, price, the checkout_url exactly as returned (never invent or reuse old links) and its "
-        "v5_unlocks. Mention the All-in-One Bundle or the self-hosted Pro Suite as alternatives when relevant.\n"
+        "unlocks. Mention the All-in-One Bundle or the self-hosted Pro Suite as alternatives when relevant.\n"
         "Only use facts returned by the tools."
     ).format(label=spec["label"], calls=spec["calls"], goal=spec["goal"])
 
@@ -489,11 +504,15 @@ def _prompt_text(name: str, args: Dict[str, str]) -> str:
         call = "min_score={}".format(int(score))
         if "state" in args:
             call += ", state={!r}".format(args["state"])
+        call += ", operating_only=true"
         return (
             "Call the b2b_intel_form_d_preview tool with {call}. Using today's SEC Form D filings, build a ranked "
             "B2B prospect list: for each company give the name, industry group, location, amount raised vs. "
             "offered, funding tier and lead_score, plus one sentence on why it is (or is not) a good outbound "
-            "target this week. Flag tech companies first. Finish with the checkout link for the full daily "
+            "target this week. Flag tech companies first. operating_only=true keeps only operating companies "
+            "(pooled investment funds, SPVs and feeders are dropped). Full-pack leads with a sec_website can be "
+            "enriched with web-intel-cli: `uvx --from git+https://github.com/tuonili/web-intel-cli.git web-intel "
+            "audit <domain> --discover`. Finish with the checkout link for the full daily "
             "SEC Form D pack and the $29 Pro Self-Hosted Suite returned by the tool."
         ).format(call=call)
     if name == "gov_it_rfp_triage":

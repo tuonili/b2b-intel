@@ -3,7 +3,7 @@
   "name": "io.github.tuonili/b2b-intel",
   "title": "b2b-intel-mcp",
   "description": "Daily SEC Form D funded startups, UK/EU/US gov tenders & Chrome Web Store signals (MCP + CLI)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "websiteUrl": "https://tuonili.github.io/b2b-intel/",
   "repository": {
     "url": "https://github.com/tuonili/b2b-intel",

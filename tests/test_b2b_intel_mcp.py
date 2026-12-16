@@ -99,8 +99,8 @@ class EnvMixin:
 
 class TestPackage(unittest.TestCase):
     def test_version_and_user_agent(self):
-        self.assertEqual(b2b_intel_mcp.__version__, "0.2.0")
-        self.assertEqual(c.USER_AGENT, "b2b-intel-mcp/0.2.0 (+https://github.com/tuonili/b2b-intel)")
+        self.assertEqual(b2b_intel_mcp.__version__, "0.3.0")
+        self.assertEqual(c.USER_AGENT, "b2b-intel-mcp/0.3.0 (+https://github.com/tuonili/b2b-intel)")
         self.assertEqual(c.DEFAULT_BASE_URL, BASE)
 
     def test_metadata_files(self):
@@ -108,7 +108,7 @@ class TestPackage(unittest.TestCase):
         with open(os.path.join(root, "server.json"), encoding="utf-8") as fh:
             server = json.load(fh)
         self.assertEqual(server["name"], "io.github.tuonili/b2b-intel")
-        self.assertEqual(server["version"], "0.2.0")
+        self.assertEqual(server["version"], "0.3.0")
         self.assertEqual(server["repository"], {"url": "https://github.com/tuonili/b2b-intel", "source": "github"})
         with open(os.path.join(root, "glama.json"), encoding="utf-8") as fh:
             self.assertEqual(json.load(fh)["maintainers"], ["tuonili"])
@@ -380,7 +380,7 @@ def run_cli(argv, transport=None, stdin=None):
 class TestCLI(EnvMixin, unittest.TestCase):
     def test_version_and_help(self):
         code, out, _ = run_cli(["--version"])
-        self.assertEqual((code, out.strip()), (0, "b2b-intel-mcp 0.2.0"))
+        self.assertEqual((code, out.strip()), (0, "b2b-intel-mcp 0.3.0"))
         for argv in (["--help"], ["mcp", "--help"], ["form-d", "--help"]):
             code, out, _ = run_cli(argv)
             self.assertEqual(code, 0)
@@ -481,7 +481,7 @@ class TestMCPServer(EnvMixin, unittest.TestCase):
     def test_initialize_and_ping(self):
         result = rpc(self.server, "initialize", {"protocolVersion": "2024-11-05"})["result"]
         self.assertEqual(result["protocolVersion"], "2024-11-05")
-        self.assertEqual(result["serverInfo"], {"name": "b2b-intel-mcp", "version": "0.2.0"})
+        self.assertEqual(result["serverInfo"], {"name": "b2b-intel-mcp", "version": "0.3.0"})
         self.assertIn("tools", result["capabilities"])
         self.assertIsNone(self.server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}))
         self.assertTrue(self.server.initialized)
@@ -660,11 +660,11 @@ def _load_json(*parts):
         return json.load(fh)
 
 
-class TestV020Metadata(unittest.TestCase):
+class TestMetadata(unittest.TestCase):
     def test_pyproject_and_server_json(self):
         with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
             pyproject = fh.read()
-        self.assertIn('version = "0.2.0"', pyproject)
+        self.assertIn('version = "0.3.0"', pyproject)
         self.assertIn("dependencies = []", pyproject)
         self.assertEqual(_load_json("server.json")["version"], b2b_intel_mcp.__version__)
 
@@ -673,7 +673,7 @@ class TestV020Metadata(unittest.TestCase):
         mcp = _load_json(".well-known", "mcp.json")
         for key in ("name", "title", "version", "websiteUrl", "repository"):
             self.assertEqual(mcp[key], server[key], key)
-        self.assertEqual(mcp["version"], "0.2.0")
+        self.assertEqual(mcp["version"], "0.3.0")
         self.assertEqual(mcp["protocolVersion"], m.PROTOCOL_VERSION)
         runners = {t["runner"]: t for t in mcp["transports"]}
         self.assertEqual(set(runners), {"uvx", "pipx"})
@@ -689,7 +689,7 @@ class TestV020Metadata(unittest.TestCase):
         card = _load_json(".well-known", "agent-card.json")
         self.assertEqual(card["name"], "b2b-intel")
         self.assertEqual(card["url"], BASE)
-        self.assertEqual(card["version"], "0.2.0")
+        self.assertEqual(card["version"], "0.3.0")
         for key in ("description", "capabilities", "defaultInputModes", "defaultOutputModes", "skills"):
             self.assertIn(key, card)
         skill_ids = [s["id"] for s in card["skills"]]
@@ -929,7 +929,7 @@ class TestSchemaResourceAndBrief(EnvMixin, unittest.TestCase):
         self.assertEqual(transport.urls, [])
         self.assertEqual((content["uri"], content["mimeType"]), ("b2b-intel://schema", "text/markdown"))
         text = content["text"]
-        for needle in ("# b2b-intel data schema (v5)", "`form_d_funded_leads`", "`gov_tenders_digest`",
+        for needle in ("# b2b-intel data schema (v6)", "`form_d_funded_leads`", "`gov_tenders_digest`",
                        "`cws_market_signals`", "| `primary_executive` | string | v5 | full pack only (never in previews) |",
                        "| `executives` | list of strings | - | full pack only (never in previews) |",
                        "| `lead_score` | integer 0-100 | v4 | preview + full pack |",
@@ -1009,6 +1009,511 @@ class TestV5Summary(EnvMixin, unittest.TestCase):
         self.assertNotIn("v4", desc)
         _, payload = tool(m.MCPServer(transport=FakeTransport(FILES_V5)), "b2b_intel_summary")
         self.assertEqual(payload["classification"]["form_d_b2b_icp_leads"], 3)
+
+
+# ----------------------------------------------------------------------------- 0.3.0 / schema v6
+
+
+def _no_network(*args, **kwargs):
+    raise AssertionError("tests must stay offline: a real network call was attempted")
+
+
+_NETWORK_GUARDS = []
+
+
+def setUpModule():
+    """Hard offline guard: any real socket connect or DNS lookup fails the run (tests use FakeTransport)."""
+    for target in ("socket.socket.connect", "socket.socket.connect_ex", "socket.create_connection",
+                   "socket.getaddrinfo"):
+        patcher = mock.patch(target, _no_network)
+        patcher.start()
+        _NETWORK_GUARDS.append(patcher)
+
+
+def tearDownModule():
+    while _NETWORK_GUARDS:
+        _NETWORK_GUARDS.pop().stop()
+
+
+MANIFEST_V6 = {
+    "run_date": "2026-12-15",
+    "generated_at_utc": "2026-12-15T08:01:43+00:00",
+    "counts": {"form_d_leads": 80, "gov_tenders": 133, "cws_signals": 39},
+    "schema_version": "v6",
+    "classification": {
+        "form_d_tech_leads": 1,
+        "form_d_funding_tiers": {"growth": 1, "seed": 35, "series_a_b": 12, "undisclosed": 32},
+        "gov_tech_tenders": 10,
+        "cws_growth_signals": {"emerging": 5, "high_velocity": 4, "standard": 25, "underserved_niche": 5},
+        "form_d_b2b_icp_leads": 1,
+        "form_d_operating_leads": 11,
+    },
+    "source_errors": {},
+}
+V6_FORM_D_FIELDS = ("is_operating_company", "sec_website", "sic_code", "sic_description", "state_of_inc")
+
+# Realistic v6 rows (preview columns + v6 full-pack columns); websites / SIC values are illustrative fixtures.
+FORM_D_V6 = """company_name,industry_group,entity_type,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url,is_tech,funding_tier,lead_score,is_operating_company,sec_website,sic_code,sic_description,state_of_inc
+"Veriti Intelligence, Inc",Other Technology,Corporation,JACKSON,MI,574-584-5034,1500000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2169895/000216989526000001/0002169895-26-000001-index.htm,True,seed,80,True,https://veriti.example,7372,Services-Prepackaged Software,DE
+"Archimedes Vascular, Inc.",Other Health Care,Corporation,IRVINE,CA,205-542-7292,16599993.0,9399995.0,https://www.sec.gov/Archives/edgar/data/2169698/000216969826000001/0002169698-26-000001-index.htm,False,series_a_b,65,True,,,,DE
+Stout Park LLC,Restaurants,Limited Liability Company,NEW YORK,NY,2124046150,2000000.0,500000.0,https://www.sec.gov/Archives/edgar/data/2170166/000217016626000001/0002170166-26-000001-index.htm,False,seed,45,True,,5812,Retail-Eating Places,NY
+Granite Peak Opportunities LP,Pooled Investment Fund,Limited Partnership,DALLAS,TX,214-555-0100,50000000.0,30000000.0,https://www.sec.gov/e,False,growth,65,False,,,,DE
+Acme Growth SPV I LLC,Other,Limited Liability Company,AUSTIN,TX,512-555-0199,3000000.0,2500000.0,https://www.sec.gov/f,False,series_a_b,65,,,,,
+"""
+FILES_V6 = dict(FILES, **{"manifest.json": json.dumps(MANIFEST_V6), "sample_form_d_preview.csv": FORM_D_V6})
+V6_OPERATING = ["Veriti Intelligence, Inc", "Archimedes Vascular, Inc.", "Stout Park LLC"]
+FIXTURE_OPERATING = ["Stemonds Inc.", "Realty Force Technologies, Inc.", "Broken Row LLC"]
+WEB_INTEL = "uvx --from git+https://github.com/tuonili/web-intel-cli.git web-intel audit <domain> --discover"
+README_V6_LINKS = (
+    "https://shieldz.cash/unlock/liJ8YWy7ZFx3KKug9Qds",
+    "https://shieldz.cash/unlock/pwczEO-_Od4r8aURf-hq",
+    "https://shieldz.cash/unlock/CBBQeh4ipC4JJpios3XA",
+    "https://shieldz.cash/unlock/iIHIjmQ3jNqiIsPXvt7u",
+    "https://shieldz.cash/unlock/rOb0ryXNbyiJ4EIk_SEX",
+)
+
+
+class TestV6Schema(unittest.TestCase):
+    def test_schema_version_and_v6_fields(self):
+        self.assertEqual(c.SCHEMA_VERSION, "v6")
+        ds = c.dataset_schema("form_d")
+        fields = {f[0]: f for f in ds["fields"]}
+        for name in V6_FORM_D_FIELDS:
+            with self.subTest(field=name):
+                self.assertEqual(fields[name][2], "v6")
+                self.assertNotIn(name, ds["preview_columns"])
+                self.assertNotIn(name, ds["full_pack_only"])
+        self.assertEqual(fields["is_operating_company"][1], "boolean")
+        for name in V6_FORM_D_FIELDS[1:]:
+            self.assertEqual(fields[name][1], "string")
+        self.assertEqual(ds["full_pack_only"], ("executives", "primary_executive"))
+        self.assertEqual(ds["preview_columns"][-1], "lead_score")
+        self.assertIn('always false when industry_group contains "pooled investment"', fields["is_tech"][3])
+        changes = " ".join(ds["v6_changes"])
+        for needle in ("`is_operating_company`", "80 Form D filings", "top 25 operating leads", "`sec_website`"):
+            self.assertIn(needle, changes)
+        self.assertIn("50 notices per call", " ".join(c.dataset_schema("gov_tenders")["v6_changes"]))
+        self.assertIn("4 search queries per run", " ".join(c.dataset_schema("cws")["v6_changes"]))
+        for item in c.DATASET_SCHEMAS:
+            self.assertTrue(item["v5_changes"] and item["v6_changes"], item["dataset"])
+
+    def test_schema_markdown_v6(self):
+        text = c.schema_markdown()
+        self.assertTrue(text.startswith("# b2b-intel data schema (v6)"))
+        for needle in ("| `is_operating_company` | boolean | v6 | full pack |",
+                       "| `sec_website` | string | v6 | full pack |", "| `sic_code` | string | v6 | full pack |",
+                       "| `sic_description` | string | v6 | full pack |", "| `state_of_inc` | string | v6 | full pack |",
+                       "| `is_b2b_icp` | boolean | v5 | full pack |",
+                       "| `company_name` | string | - | preview + full pack |",
+                       "| `primary_executive` | string | v5 | full pack only (never in previews) |",
+                       "- v5 fields (full pack): `sec_cik_url`",
+                       "- v6 fields (full pack): `is_operating_company`, `sec_website`, `sic_code`, `sic_description`, "
+                       "`state_of_inc`",
+                       "- v6: widened US SAM.gov coverage (50 notices per call)",
+                       "- v6: widened Chrome Web Store coverage (4 search queries per run)",
+                       "classification.form_d_operating_leads", "`form_d_b2b_icp_leads`", "--operating-only",
+                       "`operating_only`", WEB_INTEL):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        self.assertNotIn("| `sec_website` | string | v6 | preview", text)
+
+    def test_schema_json(self):
+        data = c.schema_json()
+        self.assertEqual(data["schema_version"], "v6")
+        self.assertEqual([d["dataset"] for d in data["datasets"]],
+                         ["form_d_funded_leads", "gov_tenders_digest", "cws_market_signals"])
+        self.assertIn("form_d_operating_leads", data["classification_keys"])
+        form_d = {f["name"]: f for f in data["datasets"][0]["fields"]}
+        for name in V6_FORM_D_FIELDS:
+            self.assertEqual((form_d[name]["since"], form_d[name]["availability"]), ("v6", "full pack"))
+        self.assertEqual(form_d["executives"]["availability"], "full pack only (never in previews)")
+        self.assertEqual(form_d["lead_score"]["availability"], "preview + full pack")
+        self.assertIsNone(form_d["company_name"]["since"])
+        self.assertEqual(json.loads(json.dumps(data)), data)
+
+
+class TestPooledFundRow(unittest.TestCase):
+    POOLED = (
+        {"company_name": "APE6 LLC", "industry_group": "Pooled Investment Fund"},
+        {"company_name": "Quant Strategies LLC", "industry_group": "Hedge Fund"},
+        {"company_name": "Plain Holdings LLC", "industry_group": "Other", "entity_type": "Private Equity Fund"},
+        {"company_name": "Seedling LP", "industry_group": "Venture Capital Fund"},
+        {"company_name": "Harbor Lofts LLC", "industry_group": "Other Real Estate"},
+        {"company_name": "Acme Growth SPV I, LLC", "industry_group": "Other"},
+        {"company_name": "Blue Harbor Master Series LLC - Series 12",
+         "industry_group": "Other Banking and Financial Services"},
+        {"company_name": "Northwind Opportunities, L.P.", "industry_group": ""},
+        {"company_name": "Granite Capital Partners III", "industry_group": None},
+        {"company_name": "Orbit Ventures LP"},
+        {"company_name": "Atlas Offshore Feeder Ltd", "industry_group": "Other"},
+        {"company_name": "Summit FUND II", "industry_group": "Other Banking and Financial Services"},
+        {"company_name": "Veriti Intelligence, Inc", "industry_group": "Other Technology", "is_operating_company": "False"},
+        {"company_name": "Stout Park LLC", "industry_group": "Restaurants", "is_operating_company": False},
+        {"company_name": "Stout Park LLC", "industry_group": "Restaurants", "is_operating_company": 0},
+        {"company_name": "Summit Fund II", "is_operating_company": "maybe"},  # not boolean-like -> heuristics
+    )
+    OPERATING = (
+        {"company_name": "Acme Fund Technologies", "industry_group": "Other Technology"},
+        {"company_name": "Helix Biotech Fund Inc.", "industry_group": "Biotechnology"},
+        {"company_name": "Cloudnine SaaS, Inc.", "industry_group": "Other Technology"},
+        {"company_name": "Stackly Capital Partners SaaS", "industry_group": "SaaS"},
+        {"company_name": "Stout Park LLC", "industry_group": "Restaurants"},
+        {"company_name": "Archimedes Vascular, Inc.", "industry_group": "Other Health Care"},
+        {"company_name": "Fundbox Inc", "industry_group": "Other"},
+        {"company_name": "Refund Logistics Fund Manufacturing Co", "industry_group": "Manufacturing"},
+        {"company_name": "Pharma Feeder Systems", "industry_group": "Pharmaceuticals"},
+        {"company_name": "Telco SPV Networks", "industry_group": "Telecommunications"},
+        {"company_name": "Fund Compute Corp", "industry_group": "Computers"},
+        {"company_name": "Real Fund LP", "industry_group": "Pooled Investment Fund", "is_operating_company": "true"},
+        {"company_name": "Real Fund LP", "industry_group": "Pooled Investment Fund", "is_operating_company": True},
+        {"company_name": "Plain Co", "industry_group": "Retailing", "is_operating_company": ""},
+        {"company_name": "Plain Co", "industry_group": "Retailing", "is_operating_company": None},
+        {"company_name": "Plain Co", "industry_group": "Retailing", "is_operating_company": "unknown"},
+        {},
+    )
+
+    def test_pooled(self):
+        for row in self.POOLED:
+            with self.subTest(row=row):
+                self.assertIs(c.is_pooled_fund_row(row), True)
+
+    def test_operating(self):
+        for row in self.OPERATING:
+            with self.subTest(row=row):
+                self.assertIs(c.is_pooled_fund_row(row), False)
+
+    def test_non_mapping_and_purity(self):
+        for value in (None, "junk", 3, ["fund"]):
+            self.assertFalse(c.is_pooled_fund_row(value))
+        row = {"company_name": "Acme Growth SPV I, LLC", "industry_group": "Other"}
+        snapshot = dict(row)
+        self.assertEqual([c.is_pooled_fund_row(row) for _ in range(3)], [True, True, True])
+        self.assertEqual(row, snapshot)
+        self.assertIs(b2b_intel_mcp.is_pooled_fund_row, c.is_pooled_fund_row)
+
+    def test_to_optional_bool(self):
+        for value, expected in ((True, True), ("TRUE", True), ("yes", True), (1, True), ("False", False),
+                                ("0", False), (0, False), ("", None), (None, None), ("maybe", None),
+                                (float("nan"), None)):
+            with self.subTest(value=value):
+                self.assertIs(c.to_optional_bool(value), expected)
+
+
+class TestOperatingOnlyFilter(EnvMixin, unittest.TestCase):
+    def names(self, rows):
+        return [r["company_name"] for r in rows]
+
+    def test_fixture_rows(self):
+        rows = c.parse_form_d_csv(FORM_D)
+        self.assertEqual(self.names(c.filter_form_d(rows, operating_only=True)), FIXTURE_OPERATING)
+        self.assertEqual(len(c.filter_form_d(rows)), 4)  # default unchanged (backward compatible)
+        self.assertEqual(len(c.filter_form_d(rows, operating_only=False)), 4)
+
+    def test_v6_rows(self):
+        rows = c.parse_form_d_csv(FORM_D_V6)
+        self.assertEqual([r["is_operating_company"] for r in rows], [True, True, True, False, None])
+        self.assertEqual((rows[0]["sec_website"], rows[0]["sic_code"], rows[0]["state_of_inc"]),
+                         ("https://veriti.example", "7372", "DE"))
+        self.assertEqual(self.names(c.filter_form_d(rows, operating_only=True, limit=None)), V6_OPERATING)
+        self.assertEqual(self.names(c.filter_form_d(rows, operating_only=True, tech_only=True)),
+                         ["Veriti Intelligence, Inc"])
+        self.assertEqual(self.names(c.filter_form_d(rows, operating_only=True, min_score=60)), V6_OPERATING[:2])
+        self.assertEqual(self.names(c.filter_form_d(rows, operating_only=True, state="ny")), ["Stout Park LLC"])
+        self.assertEqual(len(c.filter_form_d(rows, limit=None)), 5)
+
+    def test_published_sample_preview(self):
+        with open(os.path.join(ROOT, c.FORM_D_FILE), encoding="utf-8") as fh:
+            rows = c.parse_form_d_csv(fh.read())
+        self.assertTrue(0 < len(rows) <= c.PREVIEW_ROWS)
+        expected = [r for r in rows if not c.is_pooled_fund_row(r)]
+        self.assertEqual(c.filter_form_d(rows, operating_only=True, limit=None), expected)
+        flags = [c.is_pooled_fund_row(r) for r in rows]
+        self.assertEqual(flags, sorted(flags))  # v6 preview: operating companies first, pooled funds only backfill
+        pooled = dict(rows[0], company_name="Granite Peak Opportunities LP", industry_group="Pooled Investment Fund",
+                      is_tech=False)
+        self.assertNotIn(pooled, c.filter_form_d(rows + [pooled], operating_only=True, limit=None))
+        self.assertIn(pooled, c.filter_form_d(rows + [pooled], limit=None))
+
+    def test_fetch_form_d_preview_operating_only(self):
+        transport = FakeTransport(FILES_V6)
+        self.assertEqual(self.names(c.fetch_form_d_preview(transport=transport, operating_only=True)), V6_OPERATING)
+        self.assertEqual(len(c.fetch_form_d_preview(transport=transport)), 5)
+
+
+class TestV6Classification(EnvMixin, unittest.TestCase):
+    def test_classification_markdown(self):
+        text = "\n".join(cli.classification_markdown(MANIFEST_V6["classification"], "v6"))
+        self.assertIn("## Classification (v6)", text)
+        self.assertIn("| Form D operating companies (v6) | `form_d_operating_leads` | 11 |", text)
+        self.assertIn("Operating companies: 11 Form D leads", text)
+        self.assertLess(text.index("form_d_operating_leads"), text.index("form_d_b2b_icp_leads"))
+        v5 = "\n".join(cli.classification_markdown(MANIFEST_V5["classification"], "v5"))
+        self.assertNotIn("Operating companies", v5)
+        self.assertNotIn("form_d_operating_leads", v5)
+
+    def test_summary_markdown_v6(self):
+        code, out, err = run_cli(["summary", "--format", "markdown"], transport=FakeTransport(FILES_V6))
+        self.assertEqual((code, err), (0, ""))
+        for needle in ("- Schema: v6", "## Classification (v6)",
+                       "| Form D operating companies (v6) | `form_d_operating_leads` | 11 |", "Operating companies: 11",
+                       "| Form D B2B ICP leads (v5) | `form_d_b2b_icp_leads` | 1 |"):
+            self.assertIn(needle, out)
+
+    def test_today_line(self):
+        self.assertEqual(c._today_line("form_d", MANIFEST_V6),
+                         "Today's run (2026-12-15): 80 Form D leads (11 operating, 1 tech, 1 v5 B2B ICP).")
+        self.assertEqual(c._today_line("form_d", MANIFEST_V5),
+                         "Today's run (2026-12-14): 25 Form D leads (2 tech, 3 v5 B2B ICP).")
+        self.assertEqual(c._today_line("bundle", MANIFEST_V6), "Today's run (2026-12-15): 252 records across 3 datasets.")
+        self.assertEqual(c._today_line("form_d", None), "")
+
+    def test_summary_tool_v6(self):
+        _, payload = tool(m.MCPServer(transport=FakeTransport(FILES_V6)), "b2b_intel_summary")
+        self.assertEqual((payload["schema_version"], payload["classification"]["form_d_operating_leads"]), ("v6", 11))
+        self.assertIn("form_d_operating_leads", m._TOOL_INDEX["b2b_intel_summary"]["description"])
+
+
+class TestPackUnlocksV6(unittest.TestCase):
+    def setUp(self):
+        self.catalog = c.parse_checkout_catalog(LLMS)
+
+    def test_v5_alias_is_backward_compatible(self):
+        self.assertIs(c.pack_v5_unlocks, c.pack_unlocks)
+        self.assertIs(b2b_intel_mcp.pack_unlocks, c.pack_unlocks)
+        self.assertIs(b2b_intel_mcp.pack_v5_unlocks, c.pack_unlocks)
+        for cat in ("form_d", "gov_tenders", "cws", "bundle", "pro_suite", "other"):
+            for manifest in (None, MANIFEST, MANIFEST_V5, MANIFEST_V6):
+                self.assertEqual(c.pack_v5_unlocks(cat, manifest), c.pack_unlocks(cat, manifest))
+        self.assertEqual(c.pack_unlocks("other"), [])
+
+    def test_v6_unlocks(self):
+        form_d = " ".join(c.pack_unlocks("form_d", MANIFEST_V6))
+        for needle in ("All 80 records", "`executives`", "`is_b2b_icp`", "top 25 operating leads",
+                       "v6 columns: `is_operating_company`, `sec_website`, `sic_code`, `sic_description`, "
+                       "`state_of_inc`"):
+            self.assertIn(needle, form_d)
+        self.assertIn("v6: widened US SAM.gov coverage (50 notices per call)", c.pack_unlocks("gov_tenders", MANIFEST_V6))
+        self.assertIn("dedupe_gov_tenders", " ".join(c.pack_unlocks("gov_tenders", MANIFEST_V6)))
+        self.assertIn("v6: widened Chrome Web Store coverage (4 search queries per run)",
+                      c.pack_unlocks("cws", MANIFEST_V6))
+        bundle = c.pack_unlocks("bundle", MANIFEST_V6)
+        self.assertIn("252 records today", bundle[0])
+        self.assertIn("v6 `is_operating_company`", " ".join(bundle))
+        self.assertIn("v5 and v6", c.pack_unlocks("pro_suite", MANIFEST_V6)[0])
+        self.assertIn("`sec_website`", " ".join(c.pack_unlocks("form_d")))  # no manifest -> current schema (v6)
+
+    def test_older_manifest_keeps_v5_output(self):
+        for manifest in (MANIFEST, MANIFEST_V5):
+            for cat in ("form_d", "gov_tenders", "cws", "bundle", "pro_suite"):
+                with self.subTest(schema=manifest["schema_version"], cat=cat):
+                    self.assertNotIn("v6", " ".join(c.pack_unlocks(cat, manifest)))
+        self.assertIn("`is_b2b_icp`", " ".join(c.pack_unlocks("form_d", MANIFEST_V5)))
+
+    def test_recommendations_carry_unlocks_and_v5_alias(self):
+        recs = c.recommend_packs(self.catalog, MANIFEST_V6, goal="operating company with sec website and SIC codes")
+        top = recs[0]
+        self.assertEqual(top["category"], "form_d")
+        for kw in ("operating", "operating company", "sic", "sec website"):
+            self.assertIn(kw, top["matched_keywords"])
+        self.assertIn("11 operating, 1 tech, 1 v5 B2B ICP", top["rationale"])
+        self.assertIn("SEC EDGAR", top["rationale"])
+        for rec in recs:
+            self.assertTrue(rec["unlocks"])
+            self.assertEqual(rec["unlocks"], rec["v5_unlocks"])
+        report = c.build_recommendations(self.catalog, MANIFEST_V6, goal="startups")
+        self.assertIn("v5_unlocks", report["note"])
+        self.assertEqual(report["schema_version"], "v6")
+        json.dumps(report)
+
+
+class TestV6CLI(EnvMixin, unittest.TestCase):
+    def test_schema_markdown(self):
+        transport = FakeTransport({})
+        for argv in (["schema"], ["schema", "--format", "markdown"]):
+            with self.subTest(argv=argv):
+                code, out, err = run_cli(argv, transport=transport)
+                self.assertEqual((code, err), (0, ""))
+                self.assertTrue(out.startswith("# b2b-intel data schema (v6)"))
+                self.assertEqual(out.rstrip("\n"), c.schema_markdown().rstrip("\n"))
+                self.assertTrue(out.endswith("\n"))
+        self.assertEqual(transport.urls, [])  # offline
+
+    def test_schema_json(self):
+        transport = FakeTransport({})
+        code, out, _ = run_cli(["schema", "--format", "json"], transport=transport)
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["schema_version"], c.SCHEMA_VERSION)
+        self.assertEqual(data, json.loads(json.dumps(c.schema_json())))
+        names = [f["name"] for f in data["datasets"][0]["fields"]]
+        for name in V6_FORM_D_FIELDS:
+            self.assertIn(name, names)
+        self.assertEqual(transport.urls, [])
+
+    def test_schema_out_and_errors(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        path = os.path.join(tmp, "schema.json")
+        code, out, _ = run_cli(["schema", "--format", "json", "--out", path])
+        self.assertEqual((code, out), (0, ""))
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["schema_version"], "v6")
+        md_path = os.path.join(tmp, "schema.md")
+        self.assertEqual(run_cli(["schema", "--out", md_path])[0], 0)
+        with open(md_path, encoding="utf-8") as fh:
+            self.assertTrue(fh.read().startswith("# b2b-intel data schema (v6)"))
+        self.assertEqual(run_cli(["schema", "--format", "csv"])[0], 2)
+        self.assertIn("schema", run_cli(["--help"])[1])
+        self.assertIn("--format", run_cli(["schema", "--help"])[1])
+
+    def test_form_d_operating_only(self):
+        code, out, err = run_cli(["form-d", "--operating-only"])
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([r["company_name"] for r in json.loads(out)], FIXTURE_OPERATING)
+        code, out, _ = run_cli(["form-d", "--operating-only", "--format", "csv"], transport=FakeTransport(FILES_V6))
+        self.assertEqual(code, 0)
+        lines = out.strip().splitlines()
+        self.assertEqual(len(lines), 4)  # header + 3 operating companies
+        self.assertIn("is_operating_company", lines[0])
+        self.assertNotIn("SPV", out)
+        self.assertNotIn("Granite Peak", out)
+        code, out, _ = run_cli(["form-d", "--operating-only", "--tech-only"], transport=FakeTransport(FILES_V6))
+        self.assertEqual([r["company_name"] for r in json.loads(out)], ["Veriti Intelligence, Inc"])
+        code, out, _ = run_cli(["form-d"], transport=FakeTransport(FILES_V6))
+        self.assertEqual(len(json.loads(out)), 5)
+        self.assertIn("--operating-only", run_cli(["form-d", "--help"])[1])
+
+
+class TestV6MCP(EnvMixin, unittest.TestCase):
+    def text(self, server, name, arguments=None):
+        params = {"name": name}
+        if arguments is not None:
+            params["arguments"] = arguments
+        return rpc(server, "prompts/get", params)["result"]["messages"][0]["content"]["text"]
+
+    def test_form_d_tool_schema(self):
+        spec = m._TOOL_INDEX["b2b_intel_form_d_preview"]
+        self.assertEqual(spec["inputSchema"]["properties"]["operating_only"]["type"], "boolean")
+        self.assertFalse(spec["inputSchema"]["additionalProperties"])
+        self.assertIn("operating_only", spec["description"])
+
+    def test_form_d_tool_operating_only(self):
+        server = m.MCPServer(transport=FakeTransport())
+        result, payload = tool(server, "b2b_intel_form_d_preview", {"operating_only": True})
+        self.assertFalse(result["isError"])
+        self.assertEqual((payload["preview_rows"], payload["count"]), (4, 3))
+        self.assertEqual([r["company_name"] for r in payload["rows"]], FIXTURE_OPERATING)
+        self.assertIs(payload["filters"]["operating_only"], True)
+        self.assertTrue(payload["checkout"])
+        for value in (False, None):
+            _, payload = tool(server, "b2b_intel_form_d_preview", {"operating_only": value})
+            self.assertEqual(payload["count"], 4)
+        server6 = m.MCPServer(transport=FakeTransport(FILES_V6))
+        _, payload = tool(server6, "b2b_intel_form_d_preview", {"operating_only": True, "tech_only": True})
+        self.assertEqual([r["company_name"] for r in payload["rows"]], ["Veriti Intelligence, Inc"])
+        self.assertEqual(payload["rows"][0]["sec_website"], "https://veriti.example")
+
+    def test_form_d_tool_operating_only_invalid_type(self):
+        server = m.MCPServer(transport=FakeTransport())
+        for value in ("yes", "true", 1, 0, [True], {"x": 1}):
+            with self.subTest(value=value):
+                result, payload = tool(server, "b2b_intel_form_d_preview", {"operating_only": value})
+                self.assertTrue(result["isError"])
+                self.assertIsNone(payload)
+                self.assertIn("operating_only", result["content"][0]["text"])
+                self.assertIn("boolean", result["content"][0]["text"])
+        self.assertEqual(rpc(server, "ping")["result"], {})
+
+    def test_prompts_mention_operating_only_and_web_intel(self):
+        server = m.MCPServer(transport=FakeTransport())
+        prospects = self.text(server, "daily_funded_prospects", {"min_score": "70", "state": "CA"})
+        self.assertIn("min_score=70, state='CA', operating_only=true", prospects)
+        self.assertIn("sec_website", prospects)
+        self.assertIn(WEB_INTEL, prospects)
+        self.assertIn("min_score=60, operating_only=true", self.text(server, "daily_funded_prospects"))
+        brief = self.text(server, "b2b_intel_brief")
+        for needle in ("operating_only=true", "schema_version (v6)", "form_d_operating_leads", "sec_website",
+                       "is_operating_company", WEB_INTEL, "goal='all'"):
+            self.assertIn(needle, brief)
+        self.assertIn("operating_only=true and tech_only=true", self.text(server, "b2b_intel_brief", {"focus": "startups"}))
+        self.assertIn("v6", m.INSTRUCTIONS)
+        self.assertIn("operating_only", m.INSTRUCTIONS)
+
+    def test_schema_resource_v6(self):
+        transport = FakeTransport({})
+        server = m.MCPServer(transport=transport)
+        content = rpc(server, "resources/read", {"uri": "b2b-intel://schema"})["result"]["contents"][0]
+        self.assertEqual(content["text"], c.schema_markdown())
+        self.assertIn("(v6)", content["text"])
+        self.assertEqual(transport.urls, [])
+        self.assertIn("v6", {r["uri"]: r for r in m.RESOURCES}["b2b-intel://schema"]["description"])
+
+    def test_recommend_tool_v6(self):
+        server = m.MCPServer(transport=FakeTransport(FILES_V6))
+        _, payload = tool(server, "b2b_intel_recommend_pack", {"goal": "operating companies with SIC codes"})
+        top = payload["recommendations"][0]
+        self.assertEqual((top["category"], top["checkout_url"], top["record_count"]), ("form_d", URL_FORM_D, 80))
+        self.assertEqual(top["unlocks"], top["v5_unlocks"])
+        self.assertIn("`sec_website`", " ".join(top["unlocks"]))
+        self.assertIn("unlocks", m._TOOL_INDEX["b2b_intel_recommend_pack"]["description"])
+
+
+class TestV030Release(unittest.TestCase):
+    def test_versions(self):
+        self.assertEqual(b2b_intel_mcp.__version__, "0.3.0")
+        for parts in (("server.json",), (".well-known", "mcp.json"), (".well-known", "agent-card.json")):
+            with self.subTest(parts=parts):
+                self.assertEqual(_load_json(*parts)["version"], "0.3.0")
+        with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+            pyproject = fh.read()
+        self.assertIn('version = "0.3.0"', pyproject)
+        self.assertIn("dependencies = []", pyproject)
+
+    def test_json_files_valid(self):
+        for parts in (("server.json",), ("glama.json",), ("manifest.json",), (".well-known", "mcp.json"),
+                      (".well-known", "agent-card.json")):
+            with self.subTest(parts=parts):
+                self.assertIsInstance(_load_json(*parts), dict)
+
+    def test_agent_card_v6(self):
+        card = _load_json(".well-known", "agent-card.json")
+        self.assertEqual(card["x-b2b-intel"]["schema_version"], "v6")
+        self.assertIn("schema v6", card["description"])
+        skills = {s["id"]: s for s in card["skills"]}
+        self.assertIn("form_d_operating_leads", skills["b2b_intel_summary"]["description"])
+        self.assertIn("operating_only", skills["b2b_intel_form_d_preview"]["description"])
+        self.assertNotIn("shieldz.cash", json.dumps(card))
+
+    def test_llms_txt_documents_v6_fields(self):
+        with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as fh:
+            llms = fh.read()
+        for name in V6_FORM_D_FIELDS + ("form_d_operating_leads",):
+            self.assertIn("`{}`".format(name), llms)
+
+    def test_readme(self):
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
+            readme = fh.read()
+        badge = ("[![MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tuonili-b2b-intel-d2e15a18/badge.svg)]"
+                 "(https://www.tensorblock.co/mcp/servers/github-tuonili-b2b-intel-d2e15a18)")
+        self.assertIn(badge, readme)
+        self.assertLess(readme.index(badge), readme.index("**Fresh B2B intelligence"))
+        for needle in ("## What's new in 0.3.0", "b2b-intel form-d --operating-only", "b2b-intel schema",
+                       "`operating_only`", "form_d_operating_leads", "`sec_website`", "`sic_code`", "`state_of_inc`",
+                       "b2b-intel-mcp 0.3.0", "b2b-intel-mcp/0.3.0", WEB_INTEL) + README_V6_LINKS:
+            with self.subTest(needle=needle):
+                self.assertIn(needle, readme)
+        for stale in ("LnLtsT8KdW8NUIGfb0TU", "seNSLbuoVzWf32BgzB8M", "hu4b9FAyqh_80nbzZ19G", "uicdAa5T1wvPAzuoX-QU",
+                      "b2b-intel-mcp 0.2.0"):
+            self.assertNotIn(stale, readme)
+
+    def test_no_private_pipeline_imports(self):
+        pkg = os.path.join(ROOT, "src", "b2b_intel_mcp")
+        for name in os.listdir(pkg):
+            if name.endswith(".py"):
+                with open(os.path.join(pkg, name), encoding="utf-8") as fh:
+                    text = fh.read()
+                self.assertIsNone(re.search(r"^\s*(?:import|from)\s+(?:pipeline|actors)\b", text, re.M), name)
+                self.assertNotIn("pipeline.py", text, name)
 
 
 if __name__ == "__main__":
