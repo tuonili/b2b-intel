@@ -1,11 +1,11 @@
 name,category,users,rating,query_matched,store_url,growth_signal
-dassi: AI Agent for Chrome — Browser Automation,productivity/workflow,300000,4.773333333333333,ai agent,https://chromewebstore.google.com/detail/bjcngahpcjeililljmfegmlanlpgibdi,emerging
-"Side Copilot - AI Agent: Research, Organize & Automate | Claude Assistant",productivity/tools,7000,4.1525423728813555,ai agent,https://chromewebstore.google.com/detail/ipcmlnjbpgmnpahkkboglidcbkndekjj,standard
-Monica: All-In-One AI Assist & Smartest  AI Agent,productivity/tools,3000000,4.828052906797908,ai agent,https://chromewebstore.google.com/detail/ofpnmcalabcbjgholdjcjblkibolbppb,high_velocity
-Thunderbit: AI Web Scraper & Web Automation Agent,productivity/workflow,100000,3.8666666666666667,ai agent,https://chromewebstore.google.com/detail/hbkblmodhbmcakopmmfbaopfckopccgp,underserved_niche
-AI Agent Utils,productivity/tools,8,0.0,ai agent,https://chromewebstore.google.com/detail/nlkjkpajehhbppmcokinplibhfgjngfg,standard
-AI Agent,productivity/tools,60000,3.6458333333333335,ai agent,https://chromewebstore.google.com/detail/fdlagfnfaheppaigholhoojabfaapnhb,underserved_niche
+React Developer Tools,productivity/developer,5000000,3.5515151515151517,developer tools,https://chromewebstore.google.com/detail/fmkadmapgofadopljbjfkapdkoienihi,underserved_niche
+Toggl Track: Productivity & Time Tracker,productivity/workflow,300000,3.0584415584415585,productivity,https://chromewebstore.google.com/detail/oejgccbfbmkkpaidnkphaiaecficdnfn,underserved_niche
+Monica: All-In-One AI Assist & Smartest  AI Agent,productivity/tools,3000000,4.82810578105781,ai agent,https://chromewebstore.google.com/detail/ofpnmcalabcbjgholdjcjblkibolbppb,high_velocity
 "Chat with all AI models (Gemini, Claude, DeepSeek…) & AI Agents | AITOPIA",productivity/tools,900000,4.8034702549575075,ai agent,https://chromewebstore.google.com/detail/becfinhbfclcgokjlobojlnldbfillpf,high_velocity
-Retriever AI: Browser Agent,productivity/workflow,10000,4.016129032258065,ai agent,https://chromewebstore.google.com/detail/jldogdgepmcedfdhgnmclgemehfhpomg,standard
-Pointer: AI agent for Google Docs,productivity/workflow,1000,4.466666666666667,ai agent,https://chromewebstore.google.com/detail/gpgpolddciojhbnidocdbiadjmnaphdb,standard
+"HARPA AI: Web Automation with ChatGPT, Claude, Gemini, Grok",productivity/tools,300000,4.517241379310345,automation,https://chromewebstore.google.com/detail/eanggfilgoajaocelnaflolkadkeghjp,high_velocity
+Automation 360,make_chrome_yours/accessibility,300000,3.857142857142857,automation,https://chromewebstore.google.com/detail/bboccnojhhoegfffpcllbeigipedjedf,underserved_niche
 Homey: Productivity New Tab,make_chrome_yours/functionality,90000,4.791158536585366,productivity,https://chromewebstore.google.com/detail/lllnjdmfnfjifcfpppjmcnanpokikcpl,high_velocity
+AI Agent,productivity/tools,60000,3.6458333333333335,ai agent,https://chromewebstore.google.com/detail/fdlagfnfaheppaigholhoojabfaapnhb,underserved_niche
+StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,productivity/workflow,700000,4.376550169109358,productivity,https://chromewebstore.google.com/detail/laankejkbhbdhmipfmgcngdelahlfoji,emerging
+Web Developer,productivity/developer,1000000,4.292253521126761,developer tools,https://chromewebstore.google.com/detail/bfbameneiokkgbdmiekhjnmfkcnldhhm,standard
