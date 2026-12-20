@@ -1,11 +1,11 @@
 company_name,industry_group,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url,is_tech,funding_tier,lead_score
-"DealerCopilot.ai, Inc.",Other Technology,CHARLESTON,SC,804-399-0600,5149240.0,4999279.0,https://www.sec.gov/Archives/edgar/data/2170244/000217024426000001/0002170244-26-000001-index.htm,True,series_a_b,90
-Trulogik Inc.,Other Technology,BALTIMORE,MD,8609844769,3500000.0,2250000.0,https://www.sec.gov/Archives/edgar/data/2170440/000217044026000001/0002170440-26-000001-index.htm,True,series_a_b,90
-StringBee Inc.,Other Technology,BELMONT,CA,8476240342,1000000.0,750000.0,https://www.sec.gov/Archives/edgar/data/2170631/000217063126000001/0002170631-26-000001-index.htm,True,seed,80
-"Deployment Company, Inc",Computers,CUPERTINO,CA,1-408-332-1796,500000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2170770/000217077026000001/0002170770-26-000001-index.htm,True,seed,80
-"Condra, Inc",Other Technology,Wexford,PA,4805604632,75000.0,75000.0,https://www.sec.gov/Archives/edgar/data/2170767/000217076726000001/0002170767-26-000001-index.htm,True,seed,80
-Auraphase Inc.,Other Technology,LONGMONT,CO,3037170464,3000000.0,10000.0,https://www.sec.gov/Archives/edgar/data/2170725/000217072526000001/0002170725-26-000001-index.htm,True,seed,80
-"RECOVER WATER REVENUE, INC.",Other Technology,AUSTIN,TX,(972) 999-7698,5000000.0,0.0,https://www.sec.gov/Archives/edgar/data/2170307/000217030726000001/0002170307-26-000001-index.htm,True,undisclosed,75
-UG Pearl LP,Residential,HOUSTON,TX,832.539.3888,0.0,19209000.0,https://www.sec.gov/Archives/edgar/data/2169973/000216997326000001/0002169973-26-000001-index.htm,False,series_a_b,65
-UG Yager LP,Residential,HOUSTON,TX,832-539-3888,0.0,10775000.0,https://www.sec.gov/Archives/edgar/data/2169972/000216997226000001/0002169972-26-000001-index.htm,False,series_a_b,65
-CSV Rythm Health II LLC,Other,NEW YORK,NY,267-872-3348,6000000.0,6000000.0,https://www.sec.gov/Archives/edgar/data/2170188/000217018826000001/0002170188-26-000001-index.htm,False,series_a_b,65
+Pageport Inc.,Other Technology,LEHI,UT,707-863-1998,26692500.0,24067500.0,https://www.sec.gov/Archives/edgar/data/2170416/000217041626000001/0002170416-26-000001-index.htm,True,series_a_b,100
+"Mundane Systems, Inc.",Other Technology,PALO ALTO,CA,(650) 546-1626,11129995.0,11044996.0,https://www.sec.gov/Archives/edgar/data/2171043/000217104326000001/0002171043-26-000001-index.htm,True,series_a_b,100
+"Dash 2 Dynamics, Inc.",Other Technology,MCLEAN,VA,619-347-1738,3704600.0,1476666.0,https://www.sec.gov/Archives/edgar/data/2170238/000217023826000001/0002170238-26-000001-index.htm,True,seed,90
+"Hermes Vision, Inc.",Other Technology,PITTSBURGH,PA,405-808-4912,1800000.0,1425000.0,https://www.sec.gov/Archives/edgar/data/2168337/000216833726000001/0002168337-26-000001-index.htm,True,seed,90
+"Paragility, Inc.",Other Technology,CHICAGO,IL,312-344-3436,2000000.0,500000.0,https://www.sec.gov/Archives/edgar/data/2171203/000217120326000001/0002171203-26-000001-index.htm,True,seed,80
+ROOSTR INC,Other Technology,San Diego,CA,6075920455,250000.0,250000.0,https://www.sec.gov/Archives/edgar/data/2171155/000217115526000001/0002171155-26-000001-index.htm,True,seed,80
+Averion Analytics Inc.,Other Technology,CHICAGO,IL,989-708-6955,0.0,200000.0,https://www.sec.gov/Archives/edgar/data/2171245/000217124526000001/0002171245-26-000001-index.htm,True,seed,80
+Pod Connect Inc,Other Technology,FORT LAUDERDALE,FL,7542001887,155000.0,155000.0,https://www.sec.gov/Archives/edgar/data/2170868/000217086826000001/0002170868-26-000001-index.htm,True,seed,80
+"Uploading Lab, Inc.",Biotechnology,ESPOO,H9,358504381873,800000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2171065/000217106526000001/0002171065-26-000001-index.htm,True,seed,80
+"OmniBus, Inc.",Other Technology,STARKVILLE,MS,(601) 927-1778,500000.0,80000.0,https://www.sec.gov/Archives/edgar/data/2171187/000217118726000001/0002171187-26-000001-index.htm,True,seed,80
