@@ -6,6 +6,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 [![MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tuonili-b2b-intel-d2e15a18/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tuonili-b2b-intel-d2e15a18)
 [![b2b-intel-mcp MCP server](https://glama.ai/mcp/servers/tuonili/b2b-intel/badges/score.svg)](https://glama.ai/mcp/servers/tuonili/b2b-intel)
+[![M8ven Trust Index](https://m8ven.ai/badge/mcp/tuonili-b2b-intel-4px89y?v=dd6205353deaaceff888afcad90b8867)](https://m8ven.ai/mcp/tuonili-b2b-intel-4px89y?s=readme)
 
 **Fresh B2B intelligence every morning, built only from official public records.** This repo ships
 `b2b-intel-mcp`: a zero-dependency Python CLI and MCP server that gives you, Claude Desktop, Cursor,
