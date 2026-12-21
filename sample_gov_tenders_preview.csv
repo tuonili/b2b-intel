@@ -1,11 +1,11 @@
 source,title,buyer,value_amount,currency,deadline,days_to_deadline,is_tech_tender
-UK_CONTRACTS_FINDER,Quality Assurance and Testing for IT Systems 2 extension  notice,GOVERNMENT COMMERCIAL AGENCY,800000000.0,GBP,2029-02-23T17:00:00Z,796,True
-EU_TED,Italy – Database services – Fornitura di accessi a banche dati on line per il supporto strategico in ambito ICT per INAIL - ID 3032,CONSIP SPA,4089600.0,EUR,2027-01-26,37,True
-UK_FIND_A_TENDER,Microsoft Fabric Implementation and Data Platform Transition Support,CalMac Ferries Limited,1798000.0,GBP,2027-01-29T12:00:00Z,40,True
-US_SAM_GOV,INL Bogota DIRAN CASOB Software upgrades,"STATE, DEPARTMENT OF / STATE, DEPARTMENT OF / ACQUISITIONS - INL",0.0,USD,2026-12-29T20:30:00+00:00,9,True
-UK_FIND_A_TENDER,Managed ICT Service Partner,The City of Edinburgh Council,0.0,,2027-01-27T15:00:00Z,38,True
-UK_FIND_A_TENDER,2135 - RTPI Cloud Hosted System (Multi-lot),Aberdeenshire Council,0.0,,2027-01-29T14:00:00Z,40,True
-UK_FIND_A_TENDER,Supply and Delivery of Laser Scanners and Maintenance,Scottish Police Authority,0.0,,2027-02-01T12:00:00Z,43,True
-UK_FIND_A_TENDER,Framework VCSOs/SMEs Contracts (re-opening PDPS) for NHS Essex ICB,NHS Essex Integrated Care Board,500000000.0,GBP,2027-01-15T17:00:00Z,26,False
-UK_CONTRACTS_FINDER,Decontamination Managed Services for BTHFT & LTHT,Leeds Teaching Hospitals NHS Trust,383120861.0,GBP,2027-02-15T12:00:00Z,57,False
-UK_CONTRACTS_FINDER,Fresh Food DPS,Supply Chain Coordination Limited,200000000.0,GBP,2027-01-19T15:00:00Z,30,False
+UK_CONTRACTS_FINDER,Quality Assurance and Testing for IT Systems 2 extension  notice,GOVERNMENT COMMERCIAL AGENCY,800000000.0,GBP,2029-02-23T17:00:00Z,795,True
+EU_TED,Italy – Database services – Fornitura di accessi a banche dati on line per il supporto strategico in ambito ICT per INAIL - ID 3032,CONSIP SPA,4089600.0,EUR,2027-01-26,36,True
+UK_FIND_A_TENDER,Microsoft Fabric Implementation and Data Platform Transition Support,CalMac Ferries Limited,1798000.0,GBP,2027-01-29T12:00:00Z,39,True
+US_SAM_GOV,INL Bogota DIRAN CASOB Software upgrades,"STATE, DEPARTMENT OF / STATE, DEPARTMENT OF / ACQUISITIONS - INL",0.0,USD,2026-12-29T20:30:00+00:00,8,True
+UK_FIND_A_TENDER,Managed ICT Service Partner,The City of Edinburgh Council,0.0,,2027-01-27T15:00:00Z,37,True
+UK_FIND_A_TENDER,2135 - RTPI Cloud Hosted System (Multi-lot),Aberdeenshire Council,0.0,,2027-01-29T14:00:00Z,39,True
+UK_FIND_A_TENDER,Supply and Delivery of Laser Scanners and Maintenance,Scottish Police Authority,0.0,,2027-02-01T12:00:00Z,42,True
+UK_FIND_A_TENDER,IOSH and NEBOSH E-learning Licenses & Associated Services,Fife College,0.0,,2027-02-08T12:00:00Z,49,True
+UK_FIND_A_TENDER,Framework VCSOs/SMEs Contracts (re-opening PDPS) for NHS Essex ICB,NHS Essex Integrated Care Board,500000000.0,GBP,2027-01-15T17:00:00Z,25,False
+UK_CONTRACTS_FINDER,Decontamination Managed Services for BTHFT & LTHT,Leeds Teaching Hospitals NHS Trust,383120861.0,GBP,2027-02-15T12:00:00Z,56,False
