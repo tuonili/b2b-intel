@@ -61,7 +61,6 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `value_amount` (number): 0 when no value is published (the public SAM.gov API exposes none).
 - `currency` (string).
 - `reference` (string): upstream notice / tender id.
--
 - `published_at` (string, ISO-8601).
 - `deadline` (string, ISO-8601; may be empty).
 - `notice_url` (string): public notice page.
