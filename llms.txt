@@ -6,10 +6,10 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 
 ## Data packs (Base USDC checkout)
 
-- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/zLbt1lX50Thgl6FTPRX1): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL, v4 lead score, v5 B2B ICP / funding-completion fields and v6 operating-company flag plus SEC website / SIC enrichment. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
-- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/ULYOXmJoac1aWXTbbEnR): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; cross-portal duplicates merged (v5); sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
-- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/IIaj4GsNV9F70O6WeX7p): Chrome Web Store AI agent, productivity, automation & developer-tools listings with users, rating, rating count, category, store URL, v4 growth signal and v5 opportunity score. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
-- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/tbymbtuIOsrPhn6xjqio): every CSV/JSON file above plus previews, brief and manifest in one zip.
+- [Daily SEC Form D Funded Startups Feed — $19 USDC](https://shieldz.cash/unlock/J1s2GYRLcMD4_faBve61): newly filed SEC Form D issuers with industry, location, phone, offering/sold amounts, SEC filing URL, v4 lead score, v5 B2B ICP / funding-completion fields and v6 operating-company flag plus SEC website / SIC enrichment. Files: `form_d_funded_leads.csv`, `form_d_funded_leads.json`.
+- [US/EU/UK Government Procurement Radar — $29 USDC](https://shieldz.cash/unlock/xvhW5w0XJpnVIzQJzONZ): active public tenders from UK Contracts Finder, UK Find a Tender, EU TED and US SAM.gov; expired notices removed; cross-portal duplicates merged (v5); sorted by value; tech tenders flagged. Files: `gov_tenders_digest.csv`, `gov_tenders_digest.json`.
+- [Chrome Extension Market Signals — $9 USDC](https://shieldz.cash/unlock/-wP4R7nnv3aGpHhfqT7F): Chrome Web Store AI agent, productivity, automation & developer-tools listings with users, rating, rating count, category, store URL, v4 growth signal and v5 opportunity score. Files: `cws_market_signals.csv`, `cws_market_signals.json`.
+- [All-in-One Daily Bundle (all 3 packs) — $39 USDC](https://shieldz.cash/unlock/eOpD7prU_zBqNoRocA15): every CSV/JSON file above plus previews, brief and manifest in one zip.
 - [Pro B2B Enrichment & Multi-Source Automation Suite (self-hosted Python) — $29 USDC](https://shieldz.cash/unlock/rOb0ryXNbyiJ4EIk_SEX): full `b2b-intel` pipeline source plus 8 pure-Python scrapers (ATS career jobs, SEC EDGAR, SAM.gov, EU/UK tenders, Chrome Web Store, currency rates, parallel bulk downloader) with offline tests.
 
 ## Free previews & machine-readable files
@@ -61,6 +61,7 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `value_amount` (number): 0 when no value is published (the public SAM.gov API exposes none).
 - `currency` (string).
 - `reference` (string): upstream notice / tender id.
+-
 - `published_at` (string, ISO-8601).
 - `deadline` (string, ISO-8601; may be empty).
 - `notice_url` (string): public notice page.
@@ -68,6 +69,7 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `is_tech_tender` (boolean, v4; higher precision in v5): procurement boilerplate (procurement/tender platform, e-procurement, personal data, GDPR, road/rail/water/heat/supply network, …) is ignored; strong IT/ICT/software/cloud/AI/SaaS/cybersecurity/data-centre/digital-transformation terms match in `title` or `description`, while generic data/digital/network/platform only match in the `title`.
 - `description` (string, v4): tender description where the source provides one (UK OCDS, SAM.gov), HTML stripped.
 - `contact_email` (string, v6.9, full pack only): buyer point-of-contact email where the source publishes one (UK OCDS `contactPoint.email`, EU TED `buyer-email`, US SAM.gov v2 detail `pointOfContact[*].email`); "" when none is published. Never included in the public preview.
+- Detail-page enrichment (v6.11, `SAM_DETAIL_ENRICH_LIMIT` 50): US SAM.gov notices are enriched up to 50 notices per run for `contact_email` and `classification_code`.
 - `classification_code` (string, v6.9, full pack only): CPV (UK OCDS `classification.id` / `additionalClassifications`, EU TED `classification-cpv`) or NAICS/PSC (US SAM.gov v2 detail `naics[*].code`, else `classificationCode`) code(s); multiple codes are `"; "`-joined. Feeds `is_tech_tender` via CPV `48`/`72` and NAICS `5415`/`5112`/`5182` prefixes.
 - Deduplication (v5, `dedupe_gov_tenders`): notices with the same normalised `title` + `buyer` and the same deadline day (or an empty deadline) are merged; the richer record is kept (higher value, longer description, notice URL, then UK_FIND_A_TENDER / EU_TED / US_SAM_GOV over UK_CONTRACTS_FINDER) and blank fields are filled from the duplicate.
 - Sort order: `value_amount` desc, then soonest `deadline`; expired notices are dropped.
@@ -87,7 +89,7 @@ Every pack includes `executive_brief.md` and `manifest.json`. `manifest.json` ca
 - `version` (string, v6.10, full pack only): current listed version from the detail page.
 - `updated_at` (string, v6.10, full pack only): last-updated date as shown on the detail page (e.g. "December 19, 2026").
 - `offers_in_app_purchases` (boolean, v6.10, full pack only): `true` when the detail page's Features section lists "Offers in-app purchases".
-- Detail-page enrichment (v6.10, `enrich_cws_details`): up to `CWS_DETAIL_ENRICH_LIMIT` (20) listings, ranked by `opportunity_score` desc then `users` desc, are enriched from the public `https://chromewebstore.google.com/detail/{item_id}` page; a failed/invalid lookup leaves these 6 fields empty/false — never fabricated. `CWS_PREVIEW_FIELDS` is unchanged (never carries `developer_email`).
+- Detail-page enrichment (v6.10, `enrich_cws_details`): up to `CWS_DETAIL_ENRICH_LIMIT` (45, raised in v6.11) listings, ranked by `opportunity_score` desc then `users` desc, are enriched from the public `https://chromewebstore.google.com/detail/{item_id}` page; a failed/invalid lookup leaves these 6 fields empty/false — never fabricated. `CWS_PREVIEW_FIELDS` is unchanged (never carries `developer_email`).
 
 ## Optional
 

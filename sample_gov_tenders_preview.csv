@@ -1,11 +1,11 @@
 source,title,buyer,value_amount,currency,deadline,days_to_deadline,is_tech_tender
-UK_CONTRACTS_FINDER,Quality Assurance and Testing for IT Systems 2 extension  notice,GOVERNMENT COMMERCIAL AGENCY,800000000.0,GBP,2029-02-23T17:00:00Z,795,True
-EU_TED,Italy – Database services – Fornitura di accessi a banche dati on line per il supporto strategico in ambito ICT per INAIL - ID 3032,CONSIP SPA,4089600.0,EUR,2027-01-26,36,True
-UK_FIND_A_TENDER,Microsoft Fabric Implementation and Data Platform Transition Support,CalMac Ferries Limited,1798000.0,GBP,2027-01-29T12:00:00Z,39,True
-US_SAM_GOV,INL Bogota DIRAN CASOB Software upgrades,"STATE, DEPARTMENT OF / STATE, DEPARTMENT OF / ACQUISITIONS - INL",0.0,USD,2026-12-29T20:30:00+00:00,8,True
-UK_FIND_A_TENDER,Managed ICT Service Partner,The City of Edinburgh Council,0.0,,2027-01-27T15:00:00Z,37,True
-UK_FIND_A_TENDER,2135 - RTPI Cloud Hosted System (Multi-lot),Aberdeenshire Council,0.0,,2027-01-29T14:00:00Z,39,True
-UK_FIND_A_TENDER,Supply and Delivery of Laser Scanners and Maintenance,Scottish Police Authority,0.0,,2027-02-01T12:00:00Z,42,True
-UK_FIND_A_TENDER,IOSH and NEBOSH E-learning Licenses & Associated Services,Fife College,0.0,,2027-02-08T12:00:00Z,49,True
-UK_FIND_A_TENDER,Framework VCSOs/SMEs Contracts (re-opening PDPS) for NHS Essex ICB,NHS Essex Integrated Care Board,500000000.0,GBP,2027-01-15T17:00:00Z,25,False
-UK_CONTRACTS_FINDER,Decontamination Managed Services for BTHFT & LTHT,Leeds Teaching Hospitals NHS Trust,383120861.0,GBP,2027-02-15T12:00:00Z,56,False
+UK_CONTRACTS_FINDER,Quality Assurance and Testing for IT Systems 2 extension  notice,GOVERNMENT COMMERCIAL AGENCY,800000000.0,GBP,2029-02-23T17:00:00Z,794,True
+UK_FIND_A_TENDER,Microsoft Fabric Implementation and Data Platform Transition Support,CalMac Ferries Limited,1798000.0,GBP,2027-01-29T12:00:00Z,38,True
+EU_TED,Czechia – System and support services – Pořízení webové softwarové služby typu OSINT část B,Ministerstvo vnitra,400040.0,CZK,2027-01-08,17,True
+UK_CONTRACTS_FINDER,CA18816 - Wigan & Leigh College HR & Payroll Software,Wigan and Leigh College,275000.0,GBP,2027-01-28T12:00:00Z,37,True
+UK_FIND_A_TENDER,Managed ICT Service Partner,The City of Edinburgh Council,0.0,,2027-01-27T15:00:00Z,36,True
+UK_FIND_A_TENDER,2135 - RTPI Cloud Hosted System (Multi-lot),Aberdeenshire Council,0.0,,2027-01-29T14:00:00Z,38,True
+UK_FIND_A_TENDER,PURCH2965 Provision of Digital Certification Provider,University of Glasgow,0.0,,2027-02-05T12:00:00Z,45,True
+US_SAM_GOV,SFO - Office Building,"ENERGY, DEPARTMENT OF / ENERGY, DEPARTMENT OF / BATTELLE ENERGY ALLIANCE–DOE CNTR",0.0,USD,2027-02-12T23:00:00+00:00,52,True
+UK_FIND_A_TENDER,NHS LPP Patient Transport Services Framework (LPP/2025/001),Guy's and St Thomas' NHS Foundation Trust,1365000000.0,GBP,2026-12-22T18:00:00Z,0,False
+UK_FIND_A_TENDER,Framework VCSOs/SMEs Contracts (re-opening PDPS) for NHS Essex ICB,NHS Essex Integrated Care Board,500000000.0,GBP,2027-01-15T17:00:00Z,24,False

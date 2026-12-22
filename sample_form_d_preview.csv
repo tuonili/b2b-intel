@@ -1,11 +1,11 @@
 company_name,industry_group,city,state,phone,total_offering_amount,total_amount_sold,sec_filing_url,is_tech,funding_tier,lead_score
-Pageport Inc.,Other Technology,LEHI,UT,707-863-1998,26692500.0,24067500.0,https://www.sec.gov/Archives/edgar/data/2170416/000217041626000001/0002170416-26-000001-index.htm,True,series_a_b,100
-"Mundane Systems, Inc.",Other Technology,PALO ALTO,CA,(650) 546-1626,11129995.0,11044996.0,https://www.sec.gov/Archives/edgar/data/2171043/000217104326000001/0002171043-26-000001-index.htm,True,series_a_b,100
-"Dash 2 Dynamics, Inc.",Other Technology,MCLEAN,VA,619-347-1738,3704600.0,1476666.0,https://www.sec.gov/Archives/edgar/data/2170238/000217023826000001/0002170238-26-000001-index.htm,True,seed,90
-"Hermes Vision, Inc.",Other Technology,PITTSBURGH,PA,405-808-4912,1800000.0,1425000.0,https://www.sec.gov/Archives/edgar/data/2168337/000216833726000001/0002168337-26-000001-index.htm,True,seed,90
-"Paragility, Inc.",Other Technology,CHICAGO,IL,312-344-3436,2000000.0,500000.0,https://www.sec.gov/Archives/edgar/data/2171203/000217120326000001/0002171203-26-000001-index.htm,True,seed,80
-ROOSTR INC,Other Technology,San Diego,CA,6075920455,250000.0,250000.0,https://www.sec.gov/Archives/edgar/data/2171155/000217115526000001/0002171155-26-000001-index.htm,True,seed,80
-Averion Analytics Inc.,Other Technology,CHICAGO,IL,989-708-6955,0.0,200000.0,https://www.sec.gov/Archives/edgar/data/2171245/000217124526000001/0002171245-26-000001-index.htm,True,seed,80
-Pod Connect Inc,Other Technology,FORT LAUDERDALE,FL,7542001887,155000.0,155000.0,https://www.sec.gov/Archives/edgar/data/2170868/000217086826000001/0002170868-26-000001-index.htm,True,seed,80
-"Uploading Lab, Inc.",Biotechnology,ESPOO,H9,358504381873,800000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2171065/000217106526000001/0002171065-26-000001-index.htm,True,seed,80
-"OmniBus, Inc.",Other Technology,STARKVILLE,MS,(601) 927-1778,500000.0,80000.0,https://www.sec.gov/Archives/edgar/data/2171187/000217118726000001/0002171187-26-000001-index.htm,True,seed,80
+"Hokali, Inc.",Other Technology,SAN FRANCISCO,CA,415-209-5091,6230834.0,6230834.0,https://www.sec.gov/Archives/edgar/data/2170717/000217071726000001/0002170717-26-000001-index.htm,True,series_a_b,100
+"Eubiosis Labs Inc.",Biotechnology,Los Angeles,CA,302-730-8212,5000000.0,1250000.0,https://www.sec.gov/Archives/edgar/data/2171128/000217112826000001/0002171128-26-000001-index.htm,True,seed,90
+"Ability.AI Inc.",Other,NEWARK,DE,(929) 237-1166,1057500.0,1057500.0,https://www.sec.gov/Archives/edgar/data/2170043/000217004326000002/0002170043-26-000002-index.htm,True,seed,90
+"Huckleberry Signals, Inc.",Other Technology,FRENCHTOWN,MT,(406) 802-0077,500000.0,500000.0,https://www.sec.gov/Archives/edgar/data/2170664/000217066426000001/0002170664-26-000001-index.htm,True,seed,80
+"COMPLEXE, INC.",Other Technology,NEW YORK,NY,2066693362,450000.0,200000.0,https://www.sec.gov/Archives/edgar/data/2171276/000217127626000001/0002171276-26-000001-index.htm,True,seed,80
+"Cadenza AI, Inc.",Other Technology,LOS ANGELES,CA,4242292402,0.0,100000.0,https://www.sec.gov/Archives/edgar/data/2171025/000217102526000001/0002171025-26-000001-index.htm,True,seed,80
+"Monokrew, Inc",Other Technology,SAINT CHARLES,MO,3146094093,100000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2169052/000216905226000003/0002169052-26-000003-index.htm,True,seed,80
+"RoadGame, Inc.",Other Technology,UPPER MARLBORO,MD,(401) 644-5618,350000.0,100000.0,https://www.sec.gov/Archives/edgar/data/2167779/000216777926000001/0002167779-26-000001-index.htm,True,seed,80
+"Doogo Research, Inc.",Other Technology,Midlothian,VA,202-967-7659,1200000.0,25000.0,https://www.sec.gov/Archives/edgar/data/2170636/000217063626000001/0002170636-26-000001-index.htm,True,seed,80
+"Sabrina Inc.",Other Technology,WALNUT CREEK,CA,9252394832,0.0,10000.0,https://www.sec.gov/Archives/edgar/data/2170870/000217087026000001/0002170870-26-000001-index.htm,True,seed,80
